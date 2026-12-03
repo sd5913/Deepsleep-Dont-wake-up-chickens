@@ -82,6 +82,7 @@ func _ready() -> void:
 	profile.storage_status_changed.connect(_on_storage_status_changed)
 	ui.update_storage_status(profile)
 	ui.start_requested.connect(_request_round)
+	ui.result_menu_requested.connect(_return_to_result_menu)
 	ui.map_selection_changed.connect(_select_map)
 	ui.restart_requested.connect(_restart_map)
 	ui.pause_requested.connect(toggle_pause)
@@ -658,8 +659,15 @@ func finish_round(caught := false) -> void:
 	last_result = profile.settle(current_level,score,not caught)
 	last_result["eggs"] = collected
 	last_result["caught"] = caught
+	last_result["map"] = current_map
+	last_result["level"] = current_level
 	selected_map = mini(current_map+1,4 if free_stage_select else profile.unlocked_maps) if profile.map_complete and current_map < 4 else current_map
 	selected_level = 1 if profile.map_complete else profile.unlocked
+	ui.show_result_page(profile,selected_level,last_result,selected_map)
+	_update_hud()
+
+func _return_to_result_menu() -> void:
+	last_result = {}
 	ui.show_menu(profile,selected_level,last_result,false,selected_map)
 	_update_hud()
 
