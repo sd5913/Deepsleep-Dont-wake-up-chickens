@@ -81,6 +81,8 @@ func _ready() -> void:
 	add_child(ui)
 	profile.storage_status_changed.connect(_on_storage_status_changed)
 	ui.update_storage_status(profile)
+	ui.title_play_requested.connect(_open_stage_select)
+	ui.quit_requested.connect(func(): get_tree().quit())
 	ui.start_requested.connect(_request_round)
 	ui.result_menu_requested.connect(_return_to_result_menu)
 	ui.map_selection_changed.connect(_select_map)
@@ -96,7 +98,11 @@ func _ready() -> void:
 	for stream in audio.get_children(): stream.volume_db = -80
 	_build_world(selected_level)
 	world.process_mode = Node.PROCESS_MODE_DISABLED
-	ui.show_menu(profile,selected_level,{},false,selected_map)
+	ui.show_title(profile)
+	_update_hud()
+
+func _open_stage_select() -> void:
+	ui.show_menu(profile,selected_level,last_result,false,selected_map)
 	_update_hud()
 
 func _select_level(level: int) -> void:

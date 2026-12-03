@@ -2,6 +2,8 @@ class_name ArcadeUI
 extends CanvasLayer
 
 signal start_requested(level: int, map_index: int)
+signal title_play_requested
+signal quit_requested
 signal map_selection_changed(map_index: int)
 signal restart_requested(map_index: int)
 signal upgrade_requested(index: int)
@@ -79,6 +81,94 @@ var powerup_timers: Array[Label] = []
 var powerup_caption: Label
 var _powerup_caption_left := 0.0
 var title_font: FontVariation
+
+func show_title(profile: ArcadeProfile) -> void:
+	_profile = profile
+	_paused = false
+	_running = false
+	for child in overlay.get_children():
+		overlay.remove_child(child)
+		child.queue_free()
+	overlay.show()
+	hud_root.hide()
+	pause_button.hide()
+	_reaction_left = 0.0
+	reaction_label.hide()
+	reaction_marker.hide()
+	combo_anchor.hide()
+	protection_label.hide()
+	powerup_bar.hide()
+	powerup_caption.hide()
+	_powerup_caption_left = 0.0
+
+	var backdrop := TextureRect.new()
+	backdrop.texture = ArcadeUISkin.TITLE_BACKGROUND
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.stretch_mode = TextureRect.STRETCH_SCALE
+	backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(backdrop)
+	var shade := ColorRect.new()
+	shade.color = Color(0.015,0.025,0.055,0.22)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(shade)
+
+	var brand := _label(overlay,Rect2(250,25,460,30),"POCKET HARVEST",14)
+	brand.add_theme_font_override("font",PIXEL)
+	brand.add_theme_color_override("font_color",Color("ffe5ad"))
+	brand.add_theme_color_override("font_outline_color",Color("172138"))
+	brand.add_theme_constant_override("outline_size",4)
+	var eyebrow := _label(overlay,Rect2(260,61,440,25),tr2("月光下的农场冒险","A MOONLIT FARM ADVENTURE"),14)
+	eyebrow.add_theme_font_override("font",PIXEL)
+	eyebrow.add_theme_color_override("font_color",Color("c9e4bd"))
+	eyebrow.add_theme_color_override("font_outline_color",Color("172138"))
+	eyebrow.add_theme_constant_override("outline_size",3)
+
+	var shadow := _title_style(_label(overlay,Rect2(118,116,724,116),tr2("夜访农场","NIGHT FARM"),68 if language == "zh" else 56))
+	shadow.add_theme_color_override("font_color",Color("713d4a"))
+	shadow.add_theme_color_override("font_outline_color",Color("311e37"))
+	shadow.add_theme_constant_override("outline_size",12)
+	shadow.position.y += 8
+	var title := _title_style(_label(overlay,Rect2(118,108,724,116),tr2("夜访农场","NIGHT FARM"),68 if language == "zh" else 56))
+	title.add_theme_color_override("font_color",Color("ffca78"))
+	title.add_theme_color_override("font_outline_color",Color("743d43"))
+	title.add_theme_constant_override("outline_size",8)
+	title.add_theme_color_override("font_shadow_color",Color("21172d"))
+	title.add_theme_constant_override("shadow_offset_x",3)
+	title.add_theme_constant_override("shadow_offset_y",5)
+	_icon(overlay,Rect2(204,117,42,42),ArcadeUIIcon.Kind.STAR,0)
+	_icon(overlay,Rect2(718,177,32,32),ArcadeUIIcon.Kind.RESOURCE,0)
+	var tagline := _label(overlay,Rect2(190,246,580,35),tr2("月光下，装满收获再回家。","A moonlit harvest is waiting."),20)
+	tagline.add_theme_color_override("font_color",ArcadeUISkin.CREAM)
+	tagline.add_theme_color_override("font_outline_color",Color("172138"))
+	tagline.add_theme_constant_override("outline_size",4)
+
+	var instruction := _label(overlay,Rect2(260,304,440,25),tr2("收集鸡蛋 · 躲开巡逻 · 挑战高分","GATHER · DODGE · BEAT YOUR BEST"),12)
+	instruction.add_theme_font_override("font",PIXEL)
+	instruction.add_theme_color_override("font_color",Color("d7d8bd"))
+	instruction.add_theme_color_override("font_outline_color",Color("172138"))
+	instruction.add_theme_constant_override("outline_size",3)
+
+	var wallet := _panel(overlay,Rect2(394,344,172,38),Color("23372f"),Color("c49b59"))
+	wallet.add_theme_stylebox_override("panel",ArcadeUISkin.box(Color("23372f"),Color("c49b59"),1))
+	_icon(wallet,Rect2(6,3,30,30),ArcadeUIIcon.Kind.COIN)
+	_left_label(wallet,Rect2(40,2,126,31),tr2("金币  %d","COINS  %d") % profile.coins,13,ArcadeUISkin.CREAM)
+
+	primary_button = _button(overlay,Rect2(320,397,320,62),tr2("开始游戏","PRESS START"),func(): title_play_requested.emit())
+	primary_button.add_theme_stylebox_override("normal",ArcadeUISkin.button("primary"))
+	primary_button.add_theme_font_size_override("font_size",18)
+	_button(overlay,Rect2(28,484,126,42),"中文" if language == "en" else "English",func():
+		language = "zh" if language == "en" else "en"
+		show_title(_profile))
+	_button(overlay,Rect2(806,484,126,42),tr2("退出游戏","QUIT"),func(): quit_requested.emit())
+	var footer := _label(overlay,Rect2(174,489,612,30),tr2("POCKET HARVEST  ·  夜色正好，出发吧","POCKET HARVEST  ·  THE NIGHT IS YOURS"),10)
+	footer.add_theme_font_override("font",PIXEL)
+	footer.add_theme_color_override("font_color",Color("e1cf9e"))
+	footer.add_theme_color_override("font_outline_color",Color("152039"))
+	footer.add_theme_constant_override("outline_size",3)
+	primary_button.grab_focus()
 
 func tr2(zh: String, en: String) -> String:
 	return en if language == "en" else zh
