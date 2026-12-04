@@ -9,6 +9,7 @@ const CREAM := Color("ffedc3")
 const MUTED := Color("a4b2b5")
 const ACCENTS := [Color("e9be73"),Color("accd8a"),Color("75c9bd"),Color("d3cf7c")]
 const MENU_BACKGROUND := preload("res://assets/ui/farm_menu_background.svg")
+const TITLE_BACKGROUND := preload("res://assets/ui/title_farm_night.png")
 const BUTTON_TEXTURES := {
 	"normal": preload("res://assets/ui/farm_buttons/button_normal.svg"),
 	"hover": preload("res://assets/ui/farm_buttons/button_hover.svg"),

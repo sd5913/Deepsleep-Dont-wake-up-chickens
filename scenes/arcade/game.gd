@@ -87,7 +87,10 @@ func _ready() -> void:
 	add_child(ui)
 	profile.storage_status_changed.connect(_on_storage_status_changed)
 	ui.update_storage_status(profile)
+	ui.title_play_requested.connect(_open_stage_select)
+	ui.quit_requested.connect(func(): get_tree().quit())
 	ui.start_requested.connect(_request_round)
+	ui.result_menu_requested.connect(_return_to_result_menu)
 	ui.map_selection_changed.connect(_select_map)
 	ui.restart_requested.connect(_restart_map)
 	ui.pause_requested.connect(toggle_pause)
@@ -100,9 +103,12 @@ func _ready() -> void:
 	ui.audio_confirm.connect(func(): audio.play("12_ui_confirm",false,true))
 	_build_world(selected_level)
 	world.process_mode = Node.PROCESS_MODE_DISABLED
-	ui.show_menu(profile,selected_level,{},false,selected_map)
+	ui.show_title(profile)
 	_update_hud()
-	ui.show_title()
+
+func _open_stage_select() -> void:
+	ui.show_menu(profile,selected_level,last_result,false,selected_map)
+	_update_hud()
 
 func _select_level(level: int) -> void:
 	if running or transitioning or level < 1 or level > 4: return
@@ -706,8 +712,15 @@ func finish_round(caught := false) -> void:
 	audio.play(cue,true,true)
 	if int(last_result.get("reward",0)) > 0:
 		audio.reward_left = 1.4
+	last_result["map"] = current_map
+	last_result["level"] = current_level
 	selected_map = mini(current_map+1,4 if free_stage_select else profile.unlocked_maps) if profile.map_complete and current_map < 4 else current_map
 	selected_level = 1 if profile.map_complete else profile.unlocked
+	ui.show_result_page(profile,selected_level,last_result,selected_map)
+	_update_hud()
+
+func _return_to_result_menu() -> void:
+	last_result = {}
 	ui.show_menu(profile,selected_level,last_result,false,selected_map)
 	_update_hud()
 

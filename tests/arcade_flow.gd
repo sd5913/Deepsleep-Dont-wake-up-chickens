@@ -251,7 +251,7 @@ func run() -> void:
 		await tick(4)
 		expect(not game.running and game.last_result.get("caught",false),"Capture must end the round and preserve a settlement")
 		expect(game.profile.unlocked == 1,"Capture must not unlock a new stage early")
-	for stream in game.audio.get_children(): expect(not stream.playing,"Audio should remain off")
+	for index in range(10): expect(not game.audio.voices[index].playing,"Settlement stops world effects")
 	# Corrupt/old saves should recover to safe defaults rather than crash.
 	var bad := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	bad.store_string("bad json")
@@ -260,7 +260,7 @@ func run() -> void:
 	recovered.save_path = SAVE_PATH
 	recovered.load_progress()
 	expect(recovered.coins == 0 and recovered.unlocked == 1,"Corrupt save should fall back to defaults")
-	game.audio.stop_all()
+	game.audio.stop_world()
 	OS.delay_msec(200)
 	game.queue_free()
 	await process_frame
