@@ -5,7 +5,10 @@ static func for_stage(map_index: int, room: int) -> Dictionary:
 	# Each chapter starts easier than the previous finale, then rises again.
 	var pressure := (clampi(map_index,1,4)-1)*0.65+(clampi(room,1,4)-1)*0.60
 	var scale := 1.0+(room-1)*0.2
-	return {"pressure":pressure,"animals":3+room+(map_index-1)/2,
+	var area := pow(2.0*scale,2)
+	return {"pressure":pressure,"animals":ceili((2.5+room*0.2+(map_index-1)*0.15)*area),
+		"covers":ceili(3.5*area),"nests":ceili(3.0*area),
+		"ground_initial":ceili(24.0*area),"ground_maximum":ceili(40.0*area),"area_factor":area,
 		"patrol_speed":(82.0+pressure*9.0)*scale,"vision":(140.0+pressure*5.0)*scale,"vision_angle":54.0+pressure*1.6,
 		"sight_gain":9.0+pressure*4.5,"cluck_gain":13.0+pressure*2.0,
 		"calm_delay":2.5+pressure*0.3,"decay":9.0-pressure*1.1,

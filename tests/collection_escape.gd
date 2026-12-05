@@ -31,6 +31,9 @@ func run() -> void:
 	game.begin_round(1,1)
 	await tick(3)
 	game.set_process(false)
+	game.score = 0
+	game.collected = 0
+	game.chain = 0
 	freeze_guards(game)
 	clear_eggs(game)
 	var origin := game.world.free_point(30,true)
@@ -106,6 +109,7 @@ func run() -> void:
 	game.farmer.position = game.world.bounds.position+Vector2(32,32)
 	game.player.position = game.world.bounds.end-Vector2(32,32)
 	game.farmer.unseen_seconds = 0
+	game.farmer.approaching_report = false
 	await tick(170)
 	expect(is_instance_valid(game.farmer) and not game.farmer.leaving,"The farmer should search briefly before forgetting")
 	var unseen := game.farmer.unseen_seconds

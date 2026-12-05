@@ -80,11 +80,16 @@ func _ready() -> void:
 	if profile.map_complete: selected_level = 1
 	_rng.randomize()
 	camera = Camera2D.new()
+	camera.position_smoothing_enabled = true
+	camera.position_smoothing_speed = 6.0
+	camera.limit_smoothed = true
+	camera.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(camera)
 	camera.make_current()
 	ui = ArcadeUI.new()
 	ui.round_duration = ceili(round_seconds)
 	add_child(ui)
+	ui.screen_feedback_requested.connect(_update_screen_feedback)
 	profile.storage_status_changed.connect(_on_storage_status_changed)
 	ui.update_storage_status(profile)
 	ui.title_play_requested.connect(_open_stage_select)
@@ -169,6 +174,9 @@ func _restart_map(map_index: int) -> void:
 
 func _build_world(level: int) -> void:
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+	# Keep the persistent camera alive when the previous player/world is removed.
+	if camera.get_parent() != self:
+		camera.reparent(self)
 	if is_instance_valid(world):
 		remove_child(world)
 		world.queue_free()
@@ -199,12 +207,19 @@ func _build_world(level: int) -> void:
 	current_level = level
 	current_map = selected_map
 	if is_instance_valid(audio): audio.set_map(current_map)
-	camera.position = world.arena_size * 0.5
-	camera.zoom = Vector2.ONE * 960.0 / world.arena_size.x
+	camera.zoom = Vector2.ONE
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = roundi(world.arena_size.x)
+	camera.limit_bottom = roundi(world.arena_size.y)
 	player = PLAYER.instantiate()
 	player.position = Vector2(world.bounds.get_center().x,world.bounds.end.y-45)
 	player.move_speed = 330.0
 	world.add_child(player)
+	camera.reparent(player,false)
+	camera.position = Vector2.ZERO
+	camera.reset_smoothing()
+	camera.force_update_scroll()
 	pickup_circle = Node2D.new()
 	pickup_circle.set_script(RANGE_SCRIPT)
 	pickup_circle.radius = pickup_radius()
@@ -216,8 +231,8 @@ func _build_world(level: int) -> void:
 	alert.calm_delay = stage_settings.calm_delay
 	alert.decay_per_second = stage_settings.decay
 	world.add_child(alert)
-	for i in range(2 + level*2):
-		var point := world.free_point(52,true)
+	for i in range(stage_settings.nests):
+		var point := world.distributed_point("nests",52,true)
 		if point == Vector2.INF: break
 		world.nest_points.append(point)
 		var nest := ArcadeNest.new()
@@ -228,7 +243,7 @@ func _build_world(level: int) -> void:
 		world.add_child(nest)
 		nests.append(nest)
 	for i in range(stage_settings.animals): _add_hen(false)
-	_spawn_batch(18+level*14)
+	_spawn_batch(stage_settings.ground_initial)
 	_seed_snake_eggs()
 	powerups = ArcadePowerups.new()
 	powerups.setup(world,player,profile,current_map,current_level,camera.zoom.x)
@@ -290,9 +305,10 @@ func _process(delta: float) -> void:
 	pickup_circle.queue_redraw()
 	_update_guards(delta)
 	if not running: return
+	_absorb_nearby_items()
 	approach_audio.advance(self,delta)
 	_update_shake(delta)
-	_update_pickup_feedback(get_global_mouse_position())
+	_update_pickup_feedback(world.get_local_mouse_position())
 	if time_left <= 10.0 and not _last_seconds_announced:
 		_last_seconds_announced = true
 		audio.play("30_ten_seconds",true)
@@ -301,8 +317,8 @@ func _process(delta: float) -> void:
 	if combo_left == 0: chain = 0
 	spawn_left -= delta
 	if spawn_left <= 0:
-		var desired := 18+current_level*14
-		var count := world.rng.randi_range(2,5)
+		var desired: int = stage_settings.ground_initial
+		var count := ceili(world.rng.randi_range(2,5)*stage_settings.area_factor*0.5)
 		if eggs.size() < desired/2: count += 6
 		_spawn_batch(count)
 		spawn_left = world.rng.randf_range(0.45,1.1)
@@ -318,6 +334,12 @@ func _process(delta: float) -> void:
 		audio.play("31_golden_arrival")
 		ui.announce("第二只黄金伙伴加入了农场！","A second golden visitor has arrived!")
 	_update_hud()
+
+func _absorb_nearby_items() -> void:
+	if not running or get_tree().paused: return
+	for egg: ArcadeEgg in eggs.duplicate():
+		if not egg.golden and not egg.has_snake and can_collect_point(egg.position):
+			_collect_egg(egg)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause_round"):
@@ -336,7 +358,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		collect_at(get_canvas_transform().affine_inverse() * event.position)
+		collect_at(world.get_global_transform_with_canvas().affine_inverse() * event.position)
 		get_viewport().set_input_as_handled()
 
 func collect_at(point: Vector2) -> bool:
@@ -514,7 +536,7 @@ func _award(point: Vector2, gold: bool) -> void:
 	collected += units
 	var effect := Node2D.new()
 	effect.set_script(EFFECT)
-	effect.origin = point
+	effect.origin = world.to_global(point)
 	effect.target = player
 	effect.golden = gold
 	effect.number = points
@@ -529,8 +551,7 @@ func multiplier() -> int:
 
 func _add_hen(gold: bool) -> void:
 	if gold and current_map == 3: return
-	var point := world.patrol_point(hens.size()%4)
-	if point == Vector2.INF: point = world.free_point(24,true)
+	var point := world.distributed_point("animals",24,true,stage_settings.vision+100.0)
 	if point == Vector2.INF: return
 	var node = CHICKEN.instantiate()
 	node.set_script(HEN_SCRIPT)
@@ -640,21 +661,24 @@ func _farmer_departed() -> void:
 	_farmer_armed = true
 
 func _spawn_batch(count: int) -> void:
-	var maximum := 48+current_level*18
-	for i in range(count):
-		if eggs.size() >= maximum: break
-		var point := world.free_point(16,true)
+	var maximum: int = stage_settings.ground_maximum
+	var spawned := 0
+	for i in range(count*6):
+		if eggs.size() >= maximum or spawned >= count: break
+		var point := world.distributed_point("ground",26,true)
 		if point == Vector2.INF: break
 		var clear := true
 		for egg in eggs:
-			if egg.position.distance_to(point) < 20:
+			if egg.position.distance_to(point) < 40:
 				clear = false
 				break
-		if clear: _spawn_egg_at(point,current_map == 3 and world.rng.randf() < 0.045+current_level*0.012)
+		if clear:
+			_spawn_egg_at(point,current_map == 3 and world.rng.randf() < 0.045+current_level*0.012)
+			spawned += 1
 
 func _spawn_egg_at(point: Vector2, gold: bool) -> void:
 	if not world.is_free(point,12,true): return
-	if eggs.size() >= 48+current_level*18:
+	if eggs.size() >= int(stage_settings.ground_maximum):
 		if not gold: return
 		var replaced := false
 		for old in eggs:
@@ -728,7 +752,24 @@ func _update_hud() -> void:
 	if is_instance_valid(ui):
 		ui.update_game(score,collected,chain,multiplier(),combo_left,time_left,current_level)
 		if powerups != null: ui.update_powerups(powerups.active,running)
-		if is_instance_valid(player): ui.update_actor_feedback(get_canvas_transform()*player.position,60.0*camera.zoom.x,protection_left)
+		_update_screen_feedback()
+
+func _world_to_ui(point: Vector2) -> Vector2:
+	var viewport_point := world.get_global_transform_with_canvas()*world.to_local(point)
+	return ui.screen.get_global_transform_with_canvas().affine_inverse()*viewport_point
+
+func _update_screen_feedback() -> void:
+	if not is_instance_valid(player): return
+	var actor := _world_to_ui(player.global_position)
+	var head := _world_to_ui(player.global_position+Vector2(0,-60))
+	ui.update_actor_feedback(actor,actor.distance_to(head),protection_left)
+	var active := running and is_instance_valid(farmer) and not farmer.leaving
+	if not active:
+		ui.farmer_indicator.hide()
+		return
+	var target := _world_to_ui(farmer.global_position)
+	var viewport_target := world.get_global_transform_with_canvas()*world.to_local(farmer.global_position)
+	ui.update_farmer_indicator(target,actor,not get_viewport_rect().grow(20).has_point(viewport_target),active)
 
 func _end_powerups() -> void:
 	_powerup_intro_kind = -1
@@ -750,7 +791,11 @@ func _update_shake(delta: float) -> void:
 	if _shake_left == 0.0:
 		_reset_shake()
 		return
-	camera.offset = Vector2(sin(_shake_clock*83.0),cos(_shake_clock*97.0))*_shake_strength*(_shake_left/_shake_duration)/camera.zoom.x
+	var shake := Vector2(sin(_shake_clock*83.0),cos(_shake_clock*97.0))*_shake_strength*(_shake_left/_shake_duration)/camera.zoom.x
+	# Camera2D offsets bypass its limits. Clamp shake to the visible map margins.
+	var center := camera.get_screen_center_position()-camera.offset
+	var half_view := get_viewport_rect().size*0.5/camera.zoom
+	camera.offset = shake.clamp(half_view-center,world.arena_size-half_view-center)
 
 func _reset_shake() -> void:
 	_shake_left = 0.0

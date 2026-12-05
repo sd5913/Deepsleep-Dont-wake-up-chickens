@@ -15,6 +15,10 @@ func tick(frames: int) -> void:
 	for i in range(frames): await process_frame
 
 func click(game: ArcadeGame, button: int, point: Vector2) -> void:
+	# Fixtures teleport the player. Settle the follow camera before screen input.
+	game.camera.reset_smoothing()
+	game.camera.force_update_scroll()
+	await process_frame
 	var screen_point := game.get_canvas_transform() * point
 	var event := InputEventMouseButton.new()
 	event.button_index = button
@@ -44,7 +48,7 @@ func run() -> void:
 	await tick(3)
 	expect(game.round_seconds == 60.0 and game.time_left > 59.5,"A round must start at one minute")
 	expect(game.pickup_radius() == 70.0,"Base pickup diameter must be half the previous size")
-	expect(game.hens.size() == 4,"Stage one must start with four patrolling hens")
+	expect(game.hens.size() == int(game.stage_settings.animals),"Stage one must use its area-scaled patrol population")
 	var movement_origin := game.world.free_point(30,true)
 	for attempt in range(300):
 		if game.world.step_clear(movement_origin,movement_origin+Vector2(0,-90)) and game.world.step_clear(movement_origin,movement_origin+Vector2(0,90)): break
@@ -71,18 +75,23 @@ func run() -> void:
 	expect(game.current_level == 1,"Locked stages must not start")
 	expect(game.eggs.size() >= 20,"The first round must start with plentiful ground eggs")
 	expect(game.nests.size() >= 4,"Random nests should be available")
+	game.set_process(false)
 	var egg: ArcadeEgg = game.eggs[0]
 	var point := egg.position
 	game.player.position = point
-	await tick(8)
-	expect(game.collected == 0,"Walking onto eggs must not auto-collect")
+	var auto_before := game.collected
+	game._absorb_nearby_items()
+	expect(game.collected > auto_before and not game.eggs.has(egg),"Walking into reach must absorb ordinary ground items")
+	game._spawn_egg_at(point,true)
+	egg = game.eggs.back()
+	auto_before = game.collected
 	game._update_pickup_feedback(point)
 	expect(egg.highlighted,"Hover feedback must highlight a reachable egg without collecting it")
 	await click(game,MOUSE_BUTTON_RIGHT,point)
-	expect(game.collected == 0,"Right click must not pick up eggs")
+	expect(game.collected == auto_before,"Right click must not pick up special eggs")
 	var in_ring := game.eggs.filter(func(value): return game.can_collect_point(value.position)).size()
 	await click(game,MOUSE_BUTTON_LEFT,point)
-	expect(game.collected == in_ring and game.score >= in_ring,"Nearby left click must collect the whole eligible ring and score")
+	expect(game.collected == auto_before+in_ring and game.score >= in_ring,"Nearby left click must collect the whole eligible ring and score")
 	var unchanged := game.score
 	if game._pickup_target_at(point) == null:
 		game.collect_at(point)
@@ -116,8 +125,10 @@ func run() -> void:
 		game.eggs.erase(other)
 		other.queue_free()
 	collected_before = game.collected
+	game.player.position = Vector2(-1000,-1000)
+	game.set_process(true)
 	await tick(500)
-	expect(game.eggs.size() > 0 and game.eggs.size() <= 66,"Random spawning must replenish eggs and respect a cap")
+	expect(game.eggs.size() > 0 and game.eggs.size() <= int(game.stage_settings.ground_maximum),"Random spawning must replenish eggs and respect the area-scaled cap")
 	expect(game.collected == collected_before,"Spawning must not count as collecting")
 	expect(nest.stock >= 2 and nest.stock <= 6,"Empty nests must refill with a visible random stock")
 	var time_before := game.time_left
@@ -251,7 +262,9 @@ func run() -> void:
 		await tick(4)
 		expect(not game.running and game.last_result.get("caught",false),"Capture must end the round and preserve a settlement")
 		expect(game.profile.unlocked == 1,"Capture must not unlock a new stage early")
-	for index in range(10): expect(not game.audio.voices[index].playing,"Settlement stops world effects")
+	for index in range(10):
+		var voice: AudioStreamPlayer = game.audio.voices[index]
+		expect(not voice.playing or voice.stream == game.audio.CUES["16_caught_end"],"Settlement stops gameplay effects; urgent result audio may reuse a world voice")
 	# Corrupt/old saves should recover to safe defaults rather than crash.
 	var bad := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	bad.store_string("bad json")

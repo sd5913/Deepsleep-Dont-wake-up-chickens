@@ -12,12 +12,15 @@ var nest_points: Array[Vector2] = []
 var rng := RandomNumberGenerator.new()
 var floor_texture: AtlasTexture
 var navigation: NavigationRegion2D
+var _placement_orders := {}
+var _placement_indices := {}
+var _placement_points := {}
 
 func build(level: int, seed_value: int) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	rng.seed = seed_value
-	arena_size = Vector2(960,540) * (1.0 + (level-1)*0.2)
-	var factor := 1.0 + (level-1)*0.2
+	var factor := 2.0 * (1.0 + (level-1)*0.2)
+	arena_size = Vector2(960,540) * factor
 	bounds = Rect2(Vector2(36,74)*factor,Vector2(888,404)*factor)
 	var backdrop := Sprite2D.new()
 	backdrop.texture = BACKDROP
@@ -36,9 +39,10 @@ func build(level: int, seed_value: int) -> void:
 	y_sort_enabled = true
 	for edge in [Rect2(bounds.position-Vector2(16,16),Vector2(bounds.size.x+32,16)),Rect2(Vector2(bounds.position.x-16,bounds.end.y),Vector2(bounds.size.x+32,16)),Rect2(bounds.position-Vector2(16,0),Vector2(16,bounds.size.y)),Rect2(Vector2(bounds.end.x,bounds.position.y),Vector2(16,bounds.size.y))]:
 		_add_collision(edge)
-	var desired := 2 + level*2
+	var desired: int = ArcadeDifficulty.for_stage(theme_index,level).covers
 	for index in range(desired):
-		var point := free_point(72)
+		# Separate covers from each other and the boundary so routes stay open.
+		var point := distributed_point("covers",90,false,200.0)
 		if point == Vector2.INF: break
 		var cover := CRATE.instantiate()
 		cover.position = point
@@ -55,7 +59,7 @@ func build(level: int, seed_value: int) -> void:
 			cover.add_child(FarmProps.sprite(prop,144,38))
 		add_child(cover)
 		solids.append(Rect2(point-Vector2(52,38),Vector2(104,76)))
-	_decorate_edges(factor)
+	_decorate_edges()
 	bake_navigation()
 	queue_redraw()
 
@@ -118,25 +122,66 @@ func _draw() -> void:
 			var size := Vector2(minf(128,bounds.end.x-x),minf(96,bounds.end.y-y))
 			draw_texture_rect_region(floor_texture,Rect2(Vector2(x,y),size),Rect2(Vector2.ZERO,size*2),[Color.WHITE,Color(0.82,1.0,0.85),Color(0.63,0.94,0.93),Color(0.94,0.83,0.72)][theme_index-1])
 
-func _decorate_edges(factor: float) -> void:
-	if theme_index == 1: return
-	var prop := 4 if theme_index == 2 else (1 if theme_index == 3 else 3)
-	for x in [95,245,715,865]:
-		var holder := Node2D.new()
-		holder.position = Vector2(x,84)*factor
-		holder.add_child(FarmProps.sprite(prop,(82 if theme_index == 3 else 125)*factor))
-		add_child(holder)
-	for side in [0,1]:
-		for y in [180,320,455]:
+func _decorate_edges() -> void:
+	var prop: int = [-1,4,1,3][theme_index-1]
+	for x in range(70,int(arena_size.x)-40,145):
+		for y in [bounds.position.y-26.0,bounds.end.y+30.0]:
 			var holder := Node2D.new()
-			holder.position = Vector2(24 if side == 0 else 936,y)*factor
-			holder.add_child(FarmProps.sprite(prop,(72 if theme_index == 3 else 84)*factor))
+			holder.position = Vector2(x,y)
+			if prop < 0:
+				var art := Sprite2D.new()
+				art.set_script(preload("res://scenes/prop_art.gd"))
+				art.prop = 1
+				art.display_width = 95
+				holder.add_child(art)
+			else:
+				holder.add_child(FarmProps.sprite(prop,95))
 			add_child(holder)
-	for x in [130,320,660,840]:
-		var holder := Node2D.new()
-		holder.position = Vector2(x,512)*factor
-		holder.add_child(FarmProps.sprite(7 if theme_index == 2 else (5 if theme_index == 3 else 6),100*factor))
-		add_child(holder)
+	for y in range(140,int(arena_size.y)-60,130):
+		for x in [bounds.position.x-34.0,bounds.end.x+34.0]:
+			var holder := Node2D.new()
+			holder.position = Vector2(x,y)
+			if prop < 0: holder.add_child(FarmProps.sprite(4,85))
+			else: holder.add_child(FarmProps.sprite(prop,85))
+			add_child(holder)
+
+func distributed_point(kind: String, padding: float, avoid_nests := false, spawn_clearance := 40.0) -> Vector2:
+	# Each content type tours shuffled cells, keeping every part of the map stocked.
+	var columns := ceili(bounds.size.x/320.0)
+	var rows := ceili(bounds.size.y/260.0)
+	var total := columns*rows
+	if not _placement_orders.has(kind):
+		_placement_orders[kind] = []
+		_placement_indices[kind] = 0
+		_placement_points[kind] = []
+	var order: Array = _placement_orders[kind]
+	var minimum: float = {"covers":220.0,"nests":180.0,"animals":140.0}.get(kind,0.0)
+	for attempt in range(total*40):
+		var index: int = _placement_indices[kind]
+		if index%total == 0:
+			order.assign(range(total))
+			for i in range(total-1,0,-1):
+				var j := rng.randi_range(0,i)
+				var value = order[i]
+				order[i] = order[j]
+				order[j] = value
+		var cell: int = order[index%total]
+		_placement_indices[kind] = index+1
+		var cell_size := bounds.size/Vector2(columns,rows)
+		var area := Rect2(bounds.position+Vector2(cell%columns,cell/columns)*cell_size,cell_size)
+		var point := Vector2(rng.randf_range(area.position.x,area.end.x),rng.randf_range(area.position.y,area.end.y))
+		if not is_free(point,padding,avoid_nests): continue
+		var spawn := Vector2(bounds.get_center().x,bounds.end.y-45)
+		if point.distance_to(spawn) < spawn_clearance: continue
+		var clear := true
+		for previous: Vector2 in _placement_points[kind]:
+			if previous.distance_to(point) < minimum:
+				clear = false
+				break
+		if not clear: continue
+		if kind != "ground": _placement_points[kind].append(point)
+		return point
+	return Vector2.INF
 
 func bake_navigation() -> void:
 	navigation = NavigationRegion2D.new()

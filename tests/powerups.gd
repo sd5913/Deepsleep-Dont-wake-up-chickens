@@ -72,6 +72,9 @@ func run() -> void:
 	expect(not game._maybe_show_powerup_guide(),"An acknowledged type must not interrupt the player again")
 	clear_pickups(game)
 	game.powerups.clear()
+	game.score = 0
+	game.collected = 0
+	game.chain = 0
 	var origin := open_point(game)
 	game.player.position = origin
 	var badge := game.powerups.spawn_at(0,origin+Vector2(45,0))
@@ -111,8 +114,8 @@ func run() -> void:
 	clear_pickups(game)
 	game.profile.upgrades = [0,0,0]
 	var cover: Rect2 = game.world.solids[0]
-	game.player.position = cover.position+Vector2(-6,12)
-	var blocked := cover.position+Vector2(12,-6)
+	game.player.position = cover.position+Vector2(-5,10)
+	var blocked := cover.position+Vector2(10,-5)
 	var blocked_drop := game.powerups.spawn_at(0,blocked)
 	game.powerups.collect_touching()
 	expect(game.player.position.distance_to(blocked) < ArcadePowerups.CONTACT_RADIUS/game.camera.zoom.x and not blocked_drop.claimed,"Nearby powerups across cover must not count as contact")

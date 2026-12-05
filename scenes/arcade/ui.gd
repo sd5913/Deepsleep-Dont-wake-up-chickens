@@ -13,6 +13,7 @@ signal abandon_requested
 signal result_menu_requested
 signal selection_changed(level: int)
 signal powerup_guide_closed
+signal screen_feedback_requested
 
 const FONT := preload("res://assets/fonts/CoopUI.ttf")
 const PIXEL := preload("res://assets/fonts/PressStart2P-Regular.ttf")
@@ -82,11 +83,14 @@ var powerup_timers: Array[Label] = []
 var powerup_caption: Label
 var _powerup_caption_left := 0.0
 var title_font: FontVariation
+var farmer_indicator: Control
+var farmer_caption: Label
 
 func show_title(profile: ArcadeProfile) -> void:
 	_profile = profile
 	_paused = false
 	_running = false
+	if is_instance_valid(farmer_indicator): farmer_indicator.hide()
 	for child in overlay.get_children():
 		overlay.remove_child(child)
 		child.queue_free()
@@ -176,6 +180,8 @@ func tr2(zh: String, en: String) -> String:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Refresh world-attached labels after the camera's normal-priority update.
+	process_priority = 100
 	screen = Control.new()
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -248,9 +254,13 @@ func _ready() -> void:
 	combo_bar.add_theme_stylebox_override("background",_style(Color("0c1326"),Color("453520"),0))
 	combo_anchor.add_child(combo_bar)
 	combo_bar.size = Vector2(90,4)
-	toast_panel = _panel(hud_root,Rect2(190,70,580,48),ArcadeUISkin.PANEL,ArcadeUISkin.GOLD)
+	toast_panel = _panel(hud_root,Rect2(260,70,440,36),Color(0.06,0.12,0.19,0.55),Color(0.87,0.72,0.46,0.5))
+	var toast_style := toast_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	toast_style.shadow_size = 0
 	toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	toast = _label(toast_panel,Rect2(12,4,556,40),"",14)
+	toast = _label(toast_panel,Rect2(10,3,420,30),"",12)
+	toast.add_theme_color_override("font_outline_color",Color(0.02,0.04,0.07,0.9))
+	toast.add_theme_constant_override("outline_size",2)
 	toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pause_button = _button(hud_root,Rect2(14,12,72,48),"ESC",func(): pause_requested.emit())
 	pause_button.add_theme_stylebox_override("normal",ArcadeUISkin.box(ArcadeUISkin.PANEL,ArcadeUISkin.GOLD,2))
@@ -275,6 +285,13 @@ func _ready() -> void:
 	storage_label.add_theme_color_override("font_color",Color("ffe1a0"))
 	storage_notice.hide()
 	_build_powerup_feedback()
+	farmer_indicator = Control.new()
+	farmer_indicator.set_script(preload("res://scenes/arcade/farmer_indicator.gd"))
+	hud_root.add_child(farmer_indicator)
+	farmer_caption = _label(farmer_indicator,Rect2(-32,36,100,24),"",11)
+	farmer_caption.add_theme_color_override("font_outline_color",Color("09121f"))
+	farmer_caption.add_theme_constant_override("outline_size",3)
+	farmer_indicator.hide()
 
 func _powerup_icon(parent: Node, kind: int, rect: Rect2) -> TextureRect:
 	var icon := TextureRect.new()
@@ -342,6 +359,7 @@ func is_powerup_guide_visible() -> bool:
 	return is_instance_valid(powerup_guide) and powerup_guide.visible
 
 func show_powerup_guide(kind: int) -> void:
+	farmer_indicator.hide()
 	if is_instance_valid(powerup_guide):
 		screen.remove_child(powerup_guide)
 		powerup_guide.queue_free()
@@ -428,6 +446,7 @@ func show_result_page(profile: ArcadeProfile, selected: int, result: Dictionary,
 	_result = result
 	_paused = false
 	_running = false
+	if is_instance_valid(farmer_indicator): farmer_indicator.hide()
 	for child in overlay.get_children():
 		overlay.remove_child(child)
 		child.queue_free()
@@ -545,6 +564,23 @@ func _process(delta: float) -> void:
 	combo_label.add_theme_color_override("font_color",Color("fff2ac") if pop < 0.8 else Color("ffe5ad"))
 	combo_cheer.text = _cheer_text if pop < 0.85 else (tr2("得分 ×%d","Score ×%d") % _current_multiplier if _current_multiplier > 1 else "")
 	combo_anchor.queue_redraw()
+	screen_feedback_requested.emit()
+
+func update_farmer_indicator(target: Vector2, actor: Vector2, offscreen: bool, active: bool) -> void:
+	farmer_indicator.visible = active and offscreen and not overlay.visible and not is_powerup_guide_visible() and not get_tree().paused
+	if not farmer_indicator.visible: return
+	var safe := Rect2(42,100,876,320)
+	var origin := actor.clamp(safe.position+Vector2.ONE,safe.end-Vector2.ONE)
+	var direction := (target-actor).normalized()
+	var distance := INF
+	if absf(direction.x) > 0.001:
+		distance = minf(distance,((safe.end.x if direction.x > 0 else safe.position.x)-origin.x)/direction.x)
+	if absf(direction.y) > 0.001:
+		distance = minf(distance,((safe.end.y if direction.y > 0 else safe.position.y)-origin.y)/direction.y)
+	farmer_indicator.position = origin+direction*distance-farmer_indicator.size*0.5
+	farmer_indicator.direction = direction
+	farmer_caption.text = tr2("农夫接近","FARMER")
+	farmer_indicator.queue_redraw()
 
 func _draw_combo_sparkles() -> void:
 	if _combo_pop_age > 0.55: return
@@ -621,7 +657,7 @@ func update_game(score: int, eggs: int, chain: int, multiplier: int, combo_left:
 	combo_anchor.visible = chain >= 2 and not overlay.visible and _reaction_left == 0.0
 	combo_bar.value = combo_left
 	stage_label.text = "%s %d-%d" % [ArcadeThemes.name_for(_map_selected,language),_map_selected,level]
-	hint.text = tr2("左键收集 / 道具碰到即用　 WASD 移动","Click to collect / Touch powerups   WASD move")
+	hint.text = tr2("靠近吸收 / 特殊物品与资源点左键　 WASD 移动","Auto gather / Click specials & patches   WASD move")
 
 func show_menu(profile: ArcadeProfile, selected: int, result := {}, paused := false, map_index := 0) -> void:
 	_profile = profile
@@ -630,6 +666,7 @@ func show_menu(profile: ArcadeProfile, selected: int, result := {}, paused := fa
 	_result = result
 	_paused = paused
 	_running = false
+	if is_instance_valid(farmer_indicator): farmer_indicator.hide()
 	map_buttons.clear()
 	room_buttons.clear()
 	upgrade_buttons.clear()
@@ -705,7 +742,7 @@ func show_menu(profile: ArcadeProfile, selected: int, result := {}, paused := fa
 	controls.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
 	_title_style(_left_label(controls,Rect2(12,7,158,20),tr2("操作小抄","QUICK CONTROLS"),12,ArcadeUISkin.GOLD))
 	_left_label(controls,Rect2(12,33,158,19),tr2("WASD / 方向键  移动","WASD / arrows  Move"),11)
-	_left_label(controls,Rect2(12,54,158,19),tr2("左键收集 · 碰道具即用","Click items · Touch buffs"),11)
+	_left_label(controls,Rect2(12,54,158,19),tr2("靠近吸收 · 特殊物品左键","Auto gather · Click specials"),11)
 	_left_label(controls,Rect2(12,76,158,18),tr2("ESC 暂停 · 金币永久保留","ESC pause · Keep coins"),10,ArcadeUISkin.MUTED)
 	var active_map := _map_selected == profile.active_map
 	var room := _selected if profile.free_selection else (profile.unlocked if active_map and not profile.map_complete else 1)
@@ -785,7 +822,7 @@ func _show_pause_card(profile: ArcadeProfile) -> void:
 	_label(panel,Rect2(24,116,404,23),tr2("时间已暂停，收获还在袋子里。","Time is paused. Your harvest is safe."),14)
 	_stat_card(panel,Rect2(26,153,195,66),tr2("当前得分","CURRENT SCORE"),str(_last_score),ArcadeUIIcon.Kind.STAR,ArcadeUISkin.GOLD)
 	_stat_card(panel,Rect2(231,153,195,66),tr2("剩余时间","TIME LEFT"),"%ds" % ceili(_seconds_left),ArcadeUIIcon.Kind.CLOCK,Color("90c9c1"))
-	menu_save_help = _label(panel,Rect2(26,231,400,22),tr2("WASD 移动 · 左键收集 · 碰道具即用","WASD move · Click items · Touch powerups"),12)
+	menu_save_help = _label(panel,Rect2(26,231,400,22),tr2("WASD 移动 · 靠近吸收 · 特殊物品左键","WASD move · Auto gather · Click specials"),12)
 	menu_storage_label = _label(panel,Rect2(26,228,400,37),"",10)
 	menu_storage_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	update_storage_status(profile)
