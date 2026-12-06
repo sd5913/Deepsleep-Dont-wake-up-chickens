@@ -93,7 +93,7 @@ func _ready() -> void:
 	profile.storage_status_changed.connect(_on_storage_status_changed)
 	ui.update_storage_status(profile)
 	ui.title_play_requested.connect(_open_stage_select)
-	ui.quit_requested.connect(func(): get_tree().quit())
+	ui.quit_requested.connect(_quit_game)
 	ui.start_requested.connect(_request_round)
 	ui.result_menu_requested.connect(_return_to_result_menu)
 	ui.map_selection_changed.connect(_select_map)
@@ -112,6 +112,7 @@ func _ready() -> void:
 	_update_hud()
 
 func _open_stage_select() -> void:
+	ui.menu_page = "maps"
 	ui.show_menu(profile,selected_level,last_result,false,selected_map)
 	_update_hud()
 
@@ -344,6 +345,7 @@ func _absorb_nearby_items() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause_round"):
 		if running: toggle_pause()
+		elif not transitioning: ui.menu_back()
 		get_viewport().set_input_as_handled()
 		return
 	if not running or get_tree().paused: return
@@ -815,3 +817,14 @@ func _flush_pickup_audio() -> void:
 	_pickup_gold = false
 	_pickup_tier = 0
 	_pickup_queued = false
+
+func _quit_game() -> void:
+	if not OS.has_feature("web"):
+		get_tree().quit()
+		return
+	running = false
+	get_tree().paused = false
+	if is_instance_valid(world): world.process_mode = Node.PROCESS_MODE_DISABLED
+	audio.stop_world()
+	audio.music.stop()
+	ui.show_web_exit()

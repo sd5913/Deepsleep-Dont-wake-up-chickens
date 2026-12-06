@@ -138,3 +138,11 @@ See [delivery requirements, known issues and pending human playtests](DELIVERY_R
 Game images were made by Liupai with GPT (ChatGPT image generation), then selected, revised over multiple iterations and integrated into the game. ChatGPT/Codex also assisted code development, diagnosis, testing and documentation. Music and sound-effect provenance remains to be supplied by the audio contributors. Font licenses are included in the repository.
 
 [Credits and tool attribution](CREDITS.md)
+
+## Menu presentation update — 6 December 2026
+
+Liupai revised the menu following playtest feedback: map selection and room preparation are separate, with centered upgrade/help dialogs. Main panels use 87% of the previous layout size (dialogs 82%), over a moonlit farm illustration. Theme-colored miniature scenes include animals, companions, fences, flowers, stars and harvest items. Gentle sprite bobbing and hover highlights reuse existing assets without running patrol AI or loading GIFs.
+
+The map menu now includes Return to title and a confirmed Quit action. Escape navigates back through menus and pauses during play. Native Quit closes the game window; Web Quit stops the world/audio and shows an end screen. Background buttons are disabled while a dialog is open; repeated upgrades stay in the dialog.
+
+Import/export and menu interaction checks are automated; visual review in a real window remains separate. Download main, import project.godot with Godot 4.5.1 Standard and run the project. Website publication is independent of merging source changes.

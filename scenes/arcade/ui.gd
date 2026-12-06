@@ -87,6 +87,7 @@ var farmer_indicator: Control
 var farmer_caption: Label
 
 func show_title(profile: ArcadeProfile) -> void:
+	menu_page = "title"
 	_profile = profile
 	_paused = false
 	_running = false
@@ -167,7 +168,7 @@ func show_title(profile: ArcadeProfile) -> void:
 	_button(overlay,Rect2(28,484,126,42),"中文" if language == "en" else "English",func():
 		language = "zh" if language == "en" else "en"
 		show_title(_profile))
-	_button(overlay,Rect2(806,484,126,42),tr2("退出游戏","QUIT"),func(): quit_requested.emit())
+	_button(overlay,Rect2(806,484,126,42),tr2("退出游戏","QUIT"),func(): request_quit())
 	var footer := _label(overlay,Rect2(174,489,612,30),tr2("POCKET HARVEST  ·  夜色正好，出发吧","POCKET HARVEST  ·  THE NIGHT IS YOURS"),10)
 	footer.add_theme_font_override("font",PIXEL)
 	footer.add_theme_color_override("font_color",Color("e1cf9e"))
@@ -659,6 +660,8 @@ func update_game(score: int, eggs: int, chain: int, multiplier: int, combo_left:
 	stage_label.text = "%s %d-%d" % [ArcadeThemes.name_for(_map_selected,language),_map_selected,level]
 	hint.text = tr2("靠近吸收 / 特殊物品与资源点左键　 WASD 移动","Auto gather / Click specials & patches   WASD move")
 
+var menu_page := "maps"
+
 func show_menu(profile: ArcadeProfile, selected: int, result := {}, paused := false, map_index := 0) -> void:
 	_profile = profile
 	_selected = selected
@@ -687,133 +690,151 @@ func show_menu(profile: ArcadeProfile, selected: int, result := {}, paused := fa
 	if paused:
 		_show_pause_card(profile)
 		return
-	var menu_art := TextureRect.new()
-	menu_art.texture = ArcadeUISkin.MENU_BACKGROUND
-	menu_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	menu_art.stretch_mode = TextureRect.STRETCH_SCALE
-	menu_art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	menu_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	menu_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overlay.add_child(menu_art)
-	var accent: Color = ArcadeUISkin.ACCENTS[_map_selected-1]
-	var panel := _panel(overlay,Rect2(42,22,876,496),ArcadeUISkin.PANEL,ArcadeUISkin.GOLD)
-	panel.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
-	var sidebar := _panel(panel,Rect2(0,0,210,496),ArcadeUISkin.INK,Color("465254"))
-	sidebar.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
-	_title_style(_left_label(panel,Rect2(18,16,172,34),tr2("夜访农场","NIGHT FARM"),25 if language == "zh" else 20))
-	var subtitle := _left_label(panel,Rect2(20,50,155,18),"POCKET HARVEST",9,ArcadeUISkin.GOLD)
-	subtitle.add_theme_font_override("font",PIXEL)
-	_left_label(panel,Rect2(20,75,168,18),tr2("60秒，把袋子装满！","60 seconds. Fill your bag!"),12,ArcadeUISkin.MUTED)
-	var title := _title_style(_left_label(panel,Rect2(230,12,466,39),tr2("%s · 准备出发","%s · READY") % ArcadeThemes.name_for(_map_selected,language),25 if language == "zh" else 23))
-	var summary := tr2("任选小关试玩 · 金币保留，进入新图时增益归零。","Pick any room. Keep coins; purchased buffs reset on map entry.") if profile.free_selection else tr2("完成四个小关，解锁下一张地图。","Clear four rooms to unlock the next map.")
-	if result.get("caught",false):
-		title.text = tr2("再来一局？","ONE MORE TRY?")
-		summary = tr2("本局收获已结算，调整路线再试一次。","Your harvest is settled. Pick a new route and try again.")
-	elif result.get("map_complete",false):
-		title.text = tr2("地图完成！","MAP COMPLETE!")
-		summary = tr2("%s 收获完成，准备下一次夜访。","%s complete. Get ready for another harvest.") % ArcadeThemes.name_for(result.get("map",_map_selected),language)
-	elif result.has("score"):
-		title.text = tr2("收获满满！","A GOOD HARVEST!")
-		summary = tr2("本关完成，买点增益再出发吧。","Room complete. Upgrade your kit before the next run.")
-	elif result.get("entered_map",false):
-		summary = tr2("金币已带到新地图，可以重新搭配本图增益。","Coins carried over. Choose fresh buffs for this map.")
-	_left_label(panel,Rect2(230,52,618,23),summary,12,ArcadeUISkin.MUTED)
-	var wallet := _panel(panel,Rect2(708,13,140,39),Color("26352e"),Color("81754f"))
-	wallet.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
-	_icon(wallet,Rect2(8,5,28,28),ArcadeUIIcon.Kind.COIN)
-	_left_label(wallet,Rect2(42,3,91,14),tr2("持有金币","WALLET"),10,ArcadeUISkin.MUTED)
-	_left_label(wallet,Rect2(42,16,91,21),str(profile.coins),17,ArcadeUISkin.CREAM)
-	for i in range(4):
-		var index := i+1
-		var button := _button(panel,Rect2(14,108+i*64,182,60),"",func(): map_selection_changed.emit(index))
-		var allowed := profile.can_visit_map(index)
-		button.disabled = not allowed
-		if index == _map_selected: button.add_theme_stylebox_override("normal",ArcadeUISkin.button("selected"))
-		_icon(button,Rect2(10,12,36,36),ArcadeUIIcon.Kind.RESOURCE,i)
-		var title_rect := Rect2(54,10,119,21)
-		if profile.free_selection: title_rect = Rect2(54,15,119,30)
-		_left_label(button,title_rect,ArcadeThemes.name_for(index,language),17,Color("56331d") if allowed else Color("756c5a"))
-		if not profile.free_selection:
-			var state := tr2("已通关","CLEARED") if profile.cleared[i] else tr2("已解锁","UNLOCKED")
-			if not allowed: state = tr2("完成前一地图解锁","CLEAR PREVIOUS MAP")
-			_left_label(button,Rect2(54,31,119,13),"%02d  %s" % [index,state],10,Color("62401f") if index == _map_selected else Color("756c5a"))
-		map_buttons.append(button)
-	var controls := _panel(panel,Rect2(14,376,182,103),Color("132333"),Color("34494e"))
-	controls.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
-	_title_style(_left_label(controls,Rect2(12,7,158,20),tr2("操作小抄","QUICK CONTROLS"),12,ArcadeUISkin.GOLD))
-	_left_label(controls,Rect2(12,33,158,19),tr2("WASD / 方向键  移动","WASD / arrows  Move"),11)
-	_left_label(controls,Rect2(12,54,158,19),tr2("靠近吸收 · 特殊物品左键","Auto gather · Click specials"),11)
-	_left_label(controls,Rect2(12,76,158,18),tr2("ESC 暂停 · 金币永久保留","ESC pause · Keep coins"),10,ArcadeUISkin.MUTED)
+	var modal := menu_page in ["upgrades","help","restart"]
+	var host: Control = overlay
+	if not modal:
+		var scenery := preload("res://scenes/arcade/menu_backdrop.gd").new()
+		scenery.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		overlay.add_child(scenery)
+	if modal:
+		var requested := menu_page
+		menu_page = "ready"
+		show_menu(profile,selected,result,false,map_index)
+		menu_page = requested
+		_disable_menu_inputs(overlay)
+		upgrade_buttons.clear()
+		var dim := ColorRect.new()
+		dim.color = Color(0.02,0.04,0.08,0.58)
+		dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		dim.mouse_filter = Control.MOUSE_FILTER_STOP
+		overlay.add_child(dim)
+		host = dim
+	var panel := _panel(host,Rect2(42,22,876,496),Color("182d36"),Color("c8a46c"))
+	panel.scale = Vector2.ONE*(0.82 if modal else 0.87)
+	panel.position = (Vector2(960,540)-panel.size*panel.scale)*0.5
+	var rim := ArcadeUISkin.box(Color("182d36"),Color("c8a46c"),3)
+	rim.shadow_size = 12
+	rim.shadow_color = Color(0,0,0,0.45)
+	panel.add_theme_stylebox_override("panel",rim)
+	var line := ColorRect.new()
+	line.position = Vector2(24,12)
+	line.size = Vector2(828,2)
+	line.color = Color("78694e")
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(line)
+	_icon(panel,Rect2(666,28,26,26),ArcadeUIIcon.Kind.COIN)
 	var active_map := _map_selected == profile.active_map
 	var room := _selected if profile.free_selection else (profile.unlocked if active_map and not profile.map_complete else 1)
-	if result.has("score"):
-		_stat_card(panel,Rect2(230,83,198,68),tr2("本局得分","RUN SCORE")+tr2(" · 新纪录"," · NEW BEST") if result.get("record",false) else tr2("本局得分","RUN SCORE"),str(result.score),ArcadeUIIcon.Kind.STAR,accent)
-		_stat_card(panel,Rect2(438,83,198,68),tr2("收集数量","COLLECTED"),str(result.get("eggs",0)),ArcadeUIIcon.Kind.RESOURCE,ArcadeUISkin.CREAM)
-		_stat_card(panel,Rect2(646,83,198,68),tr2("金币入账","COINS EARNED"),"+%d" % result.get("reward",0),ArcadeUIIcon.Kind.COIN,ArcadeUISkin.GOLD)
-	else:
-		_stat_card(panel,Rect2(230,83,198,68),tr2("每关时长","ROOM LENGTH"),"%ds" % round_duration,ArcadeUIIcon.Kind.CLOCK,accent)
-		_stat_card(panel,Rect2(438,83,198,68),tr2("本关最高分","ROOM BEST"),str(profile.best_for(_map_selected,room)),ArcadeUIIcon.Kind.STAR,ArcadeUISkin.CREAM)
-		_stat_card(panel,Rect2(646,83,198,68),tr2("地图最高总分","MAP BEST"),str(profile.map_best[_map_selected-1]),ArcadeUIIcon.Kind.STAR,Color("e7c66c"))
-	_title_style(_left_label(panel,Rect2(230,161,320,18),tr2("选择小关","CHOOSE A ROOM"),12,ArcadeUISkin.MUTED))
-	for i in range(4):
-		var level := i+1
-		var name: String = [tr2("初试","FIRST STEPS"),tr2("加量","MORE TO GATHER"),tr2("丰收","HARVEST"),tr2("挑战","CHALLENGE")][i]
-		var button := _button(panel,Rect2(230+i*157,184,145,48),"%d-%d  %s" % [_map_selected,level,name],func(): selection_changed.emit(level))
-		button.add_theme_font_size_override("font_size",12 if language == "en" else 14)
-		button.disabled = not profile.free_selection and (not active_map or profile.map_complete or level != room)
-		if level == room:
-			button.add_theme_stylebox_override("normal",ArcadeUISkin.button("selected"))
-			button.add_theme_color_override("font_color",Color("56331d"))
-			button.add_theme_color_override("font_hover_color",Color("56331d"))
-			button.add_theme_color_override("font_hover_pressed_color",Color("56331d"))
-			button.add_theme_color_override("font_pressed_color",Color("56331d"))
-		room_buttons.append(button)
-	_title_style(_left_label(panel,Rect2(230,236,250,18),tr2("本图增益","YOUR KIT FOR THIS MAP"),12,ArcadeUISkin.MUTED))
-	var names := [tr2("拾取范围","Pickup reach"),tr2("额外收获","Bonus yield"),tr2("资源窝补货","Nest refill")]
-	var details := [tr2("整圈拾取半径更大","A larger collection ring"),tr2("每级 +10% 双份概率","+10% extra yield / level"),tr2("空窝补货间隔更短","Empty nests refill sooner")]
-	for i in range(3):
-		var index := i
-		var grade: int = profile.upgrades[i] if active_map and not profile.map_complete else 0
-		var price := profile.cost(i) if active_map and not profile.map_complete else ArcadeProfile.COSTS[0]
-		var card := _panel(panel,Rect2(230+i*208,257,198,112),ArcadeUISkin.CARD,Color("42585b"))
-		card.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
-		_icon(card,Rect2(7,7,32,32),[ArcadeUIIcon.Kind.RANGE,ArcadeUIIcon.Kind.YIELD,ArcadeUIIcon.Kind.REFILL][i])
-		_left_label(card,Rect2(43,7,113,24),names[i],14)
-		_label(card,Rect2(155,9,37,20),"%d/5" % grade,11)
-		_left_label(card,Rect2(12,40,180,16),details[i],11,ArcadeUISkin.MUTED)
-		var button := _button(card,Rect2(10,58,178,48),tr2("已满级","MAX LEVEL") if price < 0 else tr2("升级  %d 币","UPGRADE  %d") % price,func(): upgrade_requested.emit(index))
-		button.add_theme_font_size_override("font_size",12)
-		button.disabled = not profile.can_visit_map(_map_selected) or price < 0 or profile.coins < price
-		button.tooltip_text = tr2("本图四个小关内有效；进入新地图时重置。","Lasts for this map's four rooms. Resets on map entry.")
-		if price > profile.coins: button.tooltip_text = tr2("还差 %d 枚金币","Need %d more coins") % (price-profile.coins)
-		upgrade_buttons.append(button)
-	_title_style(_left_label(panel,Rect2(230,371,618,18),tr2("散落道具 · 碰到即用","SCATTERED POWERUPS · TOUCH TO USE"),12,ArcadeUISkin.MUTED))
-	var pool := ArcadePowerup.available_for(_map_selected,room)
-	for i in range(3):
-		var unlocked := pool.has(i)
-		var card := _panel(panel,Rect2(230+i*208,391,198,33),Color("132536"),Color("354c53"))
-		card.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
-		var icon := _powerup_icon(card,i,Rect2(4,2,32,29))
-		icon.modulate.a = 1.0 if unlocked else 0.3
-		var caption := ArcadePowerup.name_for(i,language) if unlocked else ArcadePowerup.unlock_caption(i,language)
-		var label := _left_label(card,Rect2(43,3,150,27),caption,13,ArcadeUISkin.CREAM if unlocked else ArcadeUISkin.MUTED)
-		label.mouse_filter = Control.MOUSE_FILTER_PASS
-		label.tooltip_text = ArcadePowerup.description_for(i,language) if unlocked else "%s · %s" % [ArcadePowerup.name_for(i,language),ArcadePowerup.unlock_caption(i,language)]
-	menu_save_help = _left_label(panel,Rect2(230,426,618,18),tr2("金币跨图保留 · 购买增益仅在本图有效","Keep coins across maps · Purchased buffs last for this map"),11,ArcadeUISkin.MUTED)
-	menu_storage_label = _left_label(panel,Rect2(230,418,618,29),"",10,Color("ffd38a"))
-	menu_storage_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_title_style(_left_label(panel,Rect2(32,24,600,52),tr2("今夜，去哪里收获？","Tonight’s little adventure") if menu_page == "maps" else (tr2("升级装备","UPGRADE KIT") if menu_page == "upgrades" else (tr2("操作与道具","HOW TO PLAY") if menu_page == "help" else ArcadeThemes.name_for(_map_selected,language))),30))
+	_left_label(panel,Rect2(700,32,150,28),tr2("金币  %d","COINS  %d") % profile.coins,16,ArcadeUISkin.GOLD)
+	menu_save_help = _left_label(panel,Rect2(32,412,810,24),tr2("60秒一局 · 金币永久保留","60-second rounds · Keep your coins"),12,ArcadeUISkin.MUTED)
+	menu_storage_label = _left_label(panel,Rect2(32,390,810,24),"",12)
 	update_storage_status(profile)
-	var caption := tr2("出发  %d-%d  ·  %d秒","PLAY  %d-%d  ·  %ds") % [_map_selected,room,round_duration]
-	primary_button = _button(panel,Rect2(230,448,390,48),caption,func(): start_requested.emit(room,_map_selected))
-	primary_button.add_theme_stylebox_override("normal",ArcadeUISkin.button("primary"))
-	_button(panel,Rect2(632,448,92,48),"中文" if language == "en" else "English",func():
+	if menu_page == "maps":
+		_left_label(panel,Rect2(32,86,740,26),tr2("带好袋子！四处农场，四种小惊喜。","Pack your bag! Four farms, four little adventures."),16,ArcadeUISkin.MUTED)
+		for i in range(4):
+			var index := i+1
+			var card := _button(panel,Rect2(32+i*207,142,190,228),"",func():
+				menu_page = "ready"
+				map_selection_changed.emit(index))
+			card.disabled = not profile.can_visit_map(index)
+			_menu_scene(card,Rect2(8,8,174,150),i)
+			_left_label(card,Rect2(12,164,166,32),ArcadeThemes.name_for(index,language),19,ArcadeUISkin.CREAM)
+			_left_label(card,Rect2(12,199,166,24),[tr2("暖灯下的蛋窝","EGGS AFTER DARK"),tr2("软绵绵的丰收","FLUFFY HARVEST"),tr2("松香里的宝藏","PINECONE TRAILS"),tr2("小狗守着的菜田","GARDEN GUARD")][i] if profile.can_visit_map(index) else tr2("尚未解锁","LOCKED"),11,ArcadeUISkin.ACCENTS[i])
+			card.mouse_entered.connect(func():
+				if not card.disabled: create_tween().tween_property(card,"modulate",Color(1.12,1.1,1.03),0.12))
+			card.mouse_exited.connect(func(): create_tween().tween_property(card,"modulate",Color.WHITE,0.15))
+			map_buttons.append(card)
+		primary_button = map_buttons[0]
+	elif menu_page == "upgrades":
+		_left_label(panel,Rect2(32,88,800,26),tr2("升级装备 · 本图内有效，换图重置","Upgrade your kit · Buffs reset on map change"),18,ArcadeUISkin.MUTED)
+		var names := [tr2("拾取范围","Pickup reach"),tr2("额外收获","Bonus yield"),tr2("资源窝补货","Nest refill")]
+		var details := [tr2("整圈拾取半径更大","A larger collection ring"),tr2("每级 +10% 双份概率","+10% extra yield / level"),tr2("空窝补货间隔更短","Empty nests refill sooner")]
+		for i in range(3):
+			var index := i
+			var grade: int = profile.upgrades[i] if active_map and not profile.map_complete else 0
+			var price := profile.cost(i) if active_map and not profile.map_complete else ArcadeProfile.COSTS[0]
+			var card := _panel(panel,Rect2(32+i*276,146,260,220),ArcadeUISkin.CARD,Color("42585b"))
+			_icon(card,Rect2(104,12,52,52),[ArcadeUIIcon.Kind.RANGE,ArcadeUIIcon.Kind.YIELD,ArcadeUIIcon.Kind.REFILL][i])
+			_left_label(card,Rect2(18,76,190,28),names[i],14)
+			_label(card,Rect2(212,80,40,24),"%d/5" % grade,11)
+			_left_label(card,Rect2(18,112,224,32),details[i],11,ArcadeUISkin.MUTED)
+			var button := _button(card,Rect2(18,160,224,44),tr2("已满级","MAX LEVEL") if price < 0 else tr2("升级  %d 币","UPGRADE  %d") % price,func(): upgrade_requested.emit(index))
+			button.add_theme_font_size_override("font_size",12)
+			button.disabled = not profile.can_visit_map(_map_selected) or price < 0 or profile.coins < price
+			button.tooltip_text = tr2("本图四个小关内有效；进入新地图时重置。","Lasts for this map's four rooms. Resets on map entry.")
+			if price > profile.coins: button.tooltip_text = tr2("还差 %d 枚金币","Need %d more coins") % (price-profile.coins)
+			upgrade_buttons.append(button)
+
+		primary_button = _button(panel,Rect2(570,442,270,42),tr2("完成，准备出发","DONE · READY TO GO"),func(): _menu_navigate("ready"))
+	elif menu_page == "restart":
+		_left_label(panel,Rect2(60,170,750,80),tr2("重开本地图？金币保留，增益与本图进度归零。","Restart this map? Keep coins; reset buffs and room progress."),19)
+		_button(panel,Rect2(60,290,270,48),tr2("取消","CANCEL"),func(): _menu_navigate("ready"))
+		primary_button = _button(panel,Rect2(500,290,310,48),tr2("确认重开","CONFIRM RESTART"),func():
+			menu_page = "ready"
+			restart_requested.emit(_map_selected))
+	elif menu_page == "help":
+		_left_label(panel,Rect2(32,100,800,30),tr2("WASD 移动 · 普通物品靠近吸收 · 特殊物品与窝左键","WASD move · Auto gather · Click specials and nests"),16)
+		for i in range(3):
+			var card := _panel(panel,Rect2(32+i*276,152,260,190),ArcadeUISkin.CARD,ArcadeUISkin.ACCENTS[i])
+			_powerup_icon(card,i,Rect2(94,12,72,66))
+			_label(card,Rect2(10,84,240,28),ArcadePowerup.name_for(i,language),21)
+			var detail := _label(card,Rect2(18,118,224,60),ArcadePowerup.description_for(i,language),14)
+			detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+		var restart := _button(panel,Rect2(40,350,230,40),tr2("重开此地图…","RESTART MAP…"),func(): _menu_navigate("restart"))
+		restart.disabled = not active_map
+		primary_button = _button(panel,Rect2(570,442,270,42),tr2("返回","BACK"),func(): _menu_navigate("ready"))
+	else:
+		_left_label(panel,Rect2(32,88,790,28),tr2("收集收获，避开巡视，带着金币回来。","Gather the harvest, dodge patrols, bring back coins."),17,ArcadeUISkin.MUTED)
+		_menu_scene(panel,Rect2(32,132,260,253),_map_selected-1)
+		_title_style(_left_label(panel,Rect2(310,146,500,46),tr2("第 %d-%d 关","ROOM %d-%d") % [_map_selected,room],32))
+		_left_label(panel,Rect2(310,200,500,28),tr2("60 秒 · 本关纪录 %d","60 seconds · Personal best %d") % profile.best_for(_map_selected,room),16,ArcadeUISkin.MUTED)
+		if not result.has("score"):
+			_left_label(panel,Rect2(310,238,500,30),[tr2("蛋窝里藏着今晚的小惊喜。","A little surprise in every nest."),tr2("收走羊毛，别惊动软绵绵的守卫。","Gather wool, dodge the fluffy guards."),tr2("松树下，捡起一袋秋天。","Gather a pocketful of pinecones."),tr2("包菜熟了，小狗也醒着呢。","Ripe cabbages. Wide-awake pups.")][_map_selected-1],14,ArcadeUISkin.ACCENTS[_map_selected-1])
+		if result.has("score"):
+			_left_label(panel,Rect2(310,239,500,28),tr2("上局得分 %d · 金币 +%d","Last run %d · Coins +%d") % [result.score,result.get("reward",0)],17,ArcadeUISkin.GOLD)
+		for i in range(4):
+			var level := i+1
+			var button := _button(panel,Rect2(310+i*126,292,112,48),"%d-%d" % [_map_selected,level],func(): selection_changed.emit(level))
+			button.disabled = not profile.free_selection and (not active_map or profile.map_complete or level != room)
+			if level == room: button.add_theme_stylebox_override("normal",ArcadeUISkin.button("selected"))
+			room_buttons.append(button)
+		_button(panel,Rect2(310,354,240,40),tr2("升级装备","UPGRADE KIT"),func(): _menu_navigate("upgrades"))
+		_button(panel,Rect2(570,354,240,40),tr2("操作与道具","HOW TO PLAY"),func(): _menu_navigate("help"))
+		primary_button = _button(panel,Rect2(570,442,270,42),tr2("开始 %d-%d","PLAY %d-%d") % [_map_selected,room],func(): start_requested.emit(room,_map_selected))
+		primary_button.add_theme_stylebox_override("normal",ArcadeUISkin.button("primary"))
+	if menu_page == "maps":
+		_button(panel,Rect2(32,442,170,42),tr2("返回标题","TITLE SCREEN"),func(): show_title(_profile))
+		_button(panel,Rect2(670,442,170,42),tr2("退出游戏","QUIT GAME"),func(): request_quit())
+	else:
+		_button(panel,Rect2(32,442,170,42),tr2("选择地图","MAPS"),func(): _menu_navigate("maps"))
+	_button(panel,Rect2(218,442,140,42),"中文" if language == "en" else "English",func():
 		language = "zh" if language == "en" else "en"
-		show_menu(_profile,_selected,_result,false,_map_selected))
-	var restart := _button(panel,Rect2(736,448,110,48),tr2("重开此图","RESTART MAP"),func(): restart_requested.emit(_map_selected))
-	restart.add_theme_font_size_override("font_size",12)
-	restart.tooltip_text = tr2("金币保留，本图增益与关卡进度归零。","Keep coins; reset this map's buffs and run progress.")
-	restart.disabled = not active_map
+		_menu_navigate(menu_page))
+	_soften_menu_buttons(panel)
 	primary_button.grab_focus()
+
+func _soften_menu_buttons(node: Node) -> void:
+	for child in node.get_children():
+		if child is Button and (child != primary_button or map_buttons.has(child)) and not room_buttons.has(child):
+			child.add_theme_stylebox_override("normal",ArcadeUISkin.box(Color("203746"),Color("415764"),1))
+			child.add_theme_color_override("font_color",ArcadeUISkin.CREAM)
+			child.add_theme_color_override("font_focus_color",ArcadeUISkin.CREAM)
+			child.add_theme_color_override("font_hover_color",ArcadeUISkin.CREAM)
+			child.add_theme_stylebox_override("hover",ArcadeUISkin.box(Color("2e4655"),ArcadeUISkin.GOLD,1))
+		_soften_menu_buttons(child)
+
+func _menu_scene(parent: Control, rect: Rect2, kind: int) -> void:
+	var scene := preload("res://scenes/arcade/menu_diorama.gd").new()
+	scene.theme_index = kind
+	scene.position = rect.position
+	scene.size = rect.size
+	parent.add_child(scene)
+
+func _menu_navigate(page: String) -> void:
+	menu_page = page
+	show_menu(_profile,_selected,_result,false,_map_selected)
 
 func _show_pause_card(profile: ArcadeProfile) -> void:
 	var panel := _panel(overlay,Rect2(254,75,452,390),ArcadeUISkin.PANEL,ArcadeUISkin.GOLD)
@@ -904,3 +925,39 @@ func try_alert_qte() -> int:
 	_qte_feedback_result = 1 if hit else 0
 	_qte_feedback_left = 0.75
 	return _qte_feedback_result
+
+func request_quit() -> void:
+	var confirm := ConfirmationDialog.new()
+	confirm.title = tr2("退出游戏？","Quit game?")
+	confirm.dialog_text = tr2("已结算的金币与纪录会保留。", "Settled coins and records are kept.")
+	confirm.ok_button_text = tr2("退出游戏","Quit game")
+	confirm.cancel_button_text = tr2("继续游戏","Keep playing")
+	confirm.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(confirm)
+	confirm.confirmed.connect(func():
+		confirm.queue_free()
+		quit_requested.emit())
+	confirm.canceled.connect(func(): confirm.queue_free())
+	confirm.popup_centered(Vector2i(420,180))
+
+func menu_back() -> void:
+	if menu_page == "title": request_quit()
+	elif menu_page == "maps": show_title(_profile)
+	elif menu_page in ["upgrades","help","restart"]: _menu_navigate("ready")
+	else: _menu_navigate("maps")
+
+func show_web_exit() -> void:
+	show_title(_profile)
+	for child in overlay.get_children():
+		overlay.remove_child(child)
+		child.queue_free()
+	_label(overlay,Rect2(130,180,700,60),tr2("游戏已结束","GAME ENDED"),32)
+	_label(overlay,Rect2(130,250,700,50),tr2("可以关闭这个浏览器标签页。","You can now close this browser tab."),20)
+	_button(overlay,Rect2(330,330,300,48),tr2("返回标题","BACK TO TITLE"),func(): show_title(_profile))
+
+func _disable_menu_inputs(node: Node) -> void:
+	for child in node.get_children():
+		if child is Button:
+			child.disabled = true
+			child.focus_mode = Control.FOCUS_NONE
+		_disable_menu_inputs(child)
