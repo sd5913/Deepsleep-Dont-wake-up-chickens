@@ -70,7 +70,11 @@ func _physics_process(delta: float) -> void:
 	var sight_range := vision_distance * _sense_scale()
 	_vision_ray.collision_mask = collision_mask
 	_vision_ray.from = global_position
-	_update_vision(space, half_angle, sight_range)
+	# Offscreen cones do not need geometry; actual detection still runs every tick.
+	var screen_center := get_global_transform_with_canvas() * Vector2.ZERO
+	var screen_radius := sight_range * get_global_transform_with_canvas().get_scale().abs().length()
+	if get_viewport_rect().grow(screen_radius).has_point(screen_center):
+		_update_vision(space, half_angle, sight_range)
 	_set_player_visible(_eat_left <= 0.0 and _can_see_player(space, half_angle, sight_range))
 	if sees_player:
 		_request_alarm()
@@ -232,6 +236,11 @@ func _update_vision(space: PhysicsDirectSpaceState2D, half_angle: float, sight_r
 		if cover.disabled or rectangle == null:
 			continue
 		var half_size := rectangle.size * 0.5
+		# A cover wholly beyond the cone radius cannot cast a visible shadow.
+		var local_origin := cover.to_local(global_position)
+		var nearest := local_origin.clamp(-half_size, half_size)
+		if global_position.distance_squared_to(cover.to_global(nearest)) > sight_range * sight_range:
+			continue
 		for corner in [
 			-half_size,
 			Vector2(half_size.x, -half_size.y),

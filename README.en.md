@@ -129,3 +129,12 @@ Additional checks use the usual `godot --headless --audio-driver Dummy --path . 
 | `tests/pacing_playtest.gd` | Six scripted playthroughs and pacing metrics |
 
 The latest local run passed all 18 test scripts. Some checks still report resources in use at shutdown. Web export still requires matching 4.5.1 templates; these results do not establish the status of the hosted browser demo.
+
+
+## Final delivery review
+
+See [delivery requirements, known issues and pending human playtests](DELIVERY_REVIEW.md). Intended audience: desktop players who enjoy short pixel-art collection and evasion rounds. Use a desktop browser or Godot 4.5.1 Standard; touch controls are not implemented. No API keys are required to play. Progress is stored locally on the current device/browser.
+
+Game images were made by Liupai with GPT (ChatGPT image generation), then selected, revised over multiple iterations and integrated into the game. ChatGPT/Codex also assisted code development, diagnosis, testing and documentation. Music and sound-effect provenance remains to be supplied by the audio contributors. Font licenses are included in the repository.
+
+[Credits and tool attribution](CREDITS.md)
