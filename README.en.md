@@ -4,6 +4,17 @@
 
 A pixel-art browser collection game with **4 maps × 4 rooms = 16 stages**. Collect as much as possible in each 60-second room and spend earned coins on upgrades. The current playtest exposes all 16 rooms immediately.
 
+## Assessment entry and quick start
+
+For desktop players who enjoy short pixel-art gathering, route choices and evasion. Move to collect within the timer, use cover against patrol sight, evade the farmer when alert rises, then spend the round's earnings on upgrades. The night-farm theme combines visible cones, collection chains, hidden snake eggs and map-local upgrades.
+
+- **Submission URL** — [shared sd5913 repository](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens). Submit this repository URL through the Canvas group assignment by 6 December 2026, 23:59 Hong Kong time.
+- **Browser demo** — [play online](https://night-coop-play-7k2.limberpetunia4.chatgpt.site) with a desktop keyboard and mouse. Deployment is separate from merging source; record the actual build/deployment version when testing.
+- **Local run** — Install **Godot 4.5.1 Standard**, download the repository, import its root `project.godot`, then press F5. Source execution needs no export templates, API keys, .NET or additional plugins.
+- **Controls** — WASD/arrows move; ordinary ground resources are absorbed within reach; left-click gold, snake eggs and resource stations; touch powerups; Esc pauses or navigates back. All sixteen stages are currently open for playtesting.
+- **Platforms and limits** — Desktop browsers and native Godot are the primary targets. Serve Web exports over HTTP(S); touch controls are not implemented. Saves stay in the current browser/device. Packaging requires matching 4.5.1 export templates.
+- **Review evidence** — [shared development plan](DEVELOPMENT_PLAN.md), this README's progress/contribution records, [credits and AI use](CREDITS.md), [delivery checklist](DELIVERY_REVIEW.md), and [build runs](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/actions). The plan includes historical rules; current controls are documented here.
+
 - **Automatic gathering:** ordinary ground eggs, wool, pinecones and cabbages are absorbed when they enter the player’s pickup ring, subject to cover. Gold items, hidden snake eggs and resource stations still require left-clicks. Clicking a reachable ground item retains whole-ring collection of unblocked items; stations yield one item per click. Target selection allows 24 design-screen pixels around an eligible ground item. WASD/arrows move; Esc pauses. Chains, flying harvest effects and pickup sounds remain active. Four maps have separate looping music tracks and gameplay, danger, powerup, interface and settlement sounds.
 - **Fair starts and patrols:** the first three seconds protect the player from hen sight, clucks, alert gains and capture. Hens start in all four quadrants and repeatedly shuffle global destinations, with navigation around cover and recovery from blocked routes.
 - **Continuous supply:** ground eggs respawn in random batches. Nests show their actual 2–6 egg stock and refill after being emptied.
