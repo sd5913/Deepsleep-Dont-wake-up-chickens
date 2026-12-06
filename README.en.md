@@ -131,8 +131,10 @@ Additional checks use the usual `godot --headless --audio-driver Dummy --path . 
 The latest local run passed all 18 test scripts. Some checks still report resources in use at shutdown. Web export still requires matching 4.5.1 templates; these results do not establish the status of the hosted browser demo.
 
 
-## Final delivery review / 最终交付检查
+## Final delivery review
 
-[课程要求、已知问题、素材署名缺口与真人验收待办](DELIVERY_REVIEW.md)。目标受众：喜欢短局像素收集与躲避的电脑玩家。建议使用桌面浏览器或 Godot 4.5.1 Standard；触屏操作未适配。游戏运行无需 API 密钥；存档仅保存在当前设备/浏览器。AI（ChatGPT/Codex）用于开发协助、检查和本次性能修复；各素材的具体工具与许可仍须由提供素材的组员补齐。
+See [delivery requirements, known issues and pending human playtests](DELIVERY_REVIEW.md). Intended audience: desktop players who enjoy short pixel-art collection and evasion rounds. Use a desktop browser or Godot 4.5.1 Standard; touch controls are not implemented. No API keys are required to play. Progress is stored locally on the current device/browser.
 
-[Credits / 素材与工具来源登记](CREDITS.md)
+Game images were made by Liupai with GPT (ChatGPT image generation), then selected, revised over multiple iterations and integrated into the game. ChatGPT/Codex also assisted code development, diagnosis, testing and documentation. Music and sound-effect provenance remains to be supplied by the audio contributors. Font licenses are included in the repository.
+
+[Credits and tool attribution](CREDITS.md)

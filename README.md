@@ -138,6 +138,6 @@ godot --headless --path . --export-release Web build/web/index.html
 
 ## Final delivery review / 最终交付检查
 
-[课程要求、已知问题、素材署名缺口与真人验收待办](DELIVERY_REVIEW.md)。目标受众：喜欢短局像素收集与躲避的电脑玩家。建议使用桌面浏览器或 Godot 4.5.1 Standard；触屏操作未适配。游戏运行无需 API 密钥；存档仅保存在当前设备/浏览器。AI（ChatGPT/Codex）用于开发协助、检查和本次性能修复；各素材的具体工具与许可仍须由提供素材的组员补齐。
+[课程要求、已知问题、素材署名缺口与真人验收待办](DELIVERY_REVIEW.md)。目标受众：喜欢短局像素收集与躲避的电脑玩家。建议使用桌面浏览器或 Godot 4.5.1 Standard；触屏操作未适配。游戏运行无需 API 密钥；存档仅保存在当前设备/浏览器。AI（ChatGPT/Codex）用于开发协助、检查和本次性能修复；游戏图片由刘派使用 GPT 辅助生成，经过多轮筛选和修改后整合进游戏；BGM与音效的来源由音频提供者补充，详见 Credits。
 
 [Credits / 素材与工具来源登记](CREDITS.md)
