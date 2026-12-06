@@ -49,6 +49,19 @@
 
 每次实测追加一行：`日期｜完整 SHA｜平台／浏览器／窗口｜操作步骤｜预期与实际｜截图或反馈原话｜负责人｜下一步`。保留失败记录，问题解决后补复测结果；三种散落道具的规则、解锁位置与验证边界见 [ITEM_DESIGN.md](ITEM_DESIGN.md)。其他道具仍为后续提案。
 
+## Yan Yiming 的工作：像素界面与菜单流程
+
+Yan Yiming（Git 署名 `YanYiming57`）负责本项目的像素界面、菜单与结算流程，并根据试玩反馈持续调整。
+
+- **像素风界面整理**（[`f8b184f`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/f8b184fe0554df2b36dff6f51f0f3d542c22b7e1)）：制作 6 张按钮状态贴图（普通／悬停／按下／禁用／选中／主按钮）、13 个地图、关卡与功能图标和菜单背景，把菜单、按钮与图标统一为深蓝暖金风格；同时修复按钮文字偏下、焦点按钮被焦点阴影压暗的问题，重绘按钮贴图并调整 9-slice 与焦点样式，让文字落在木牌正中。
+- **HUD 配色调整**（[`4504eaf`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/4504eaf206b74b5de6c5ebdfef09cfc471af4989)）：收窄局内得分框宽度，警戒条与边框由红／绿改为统一的暖金色系，80 以上用亮黄强调。
+- **胜负结算页**（[`5d9724b`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/5d9724bd6695c255355b0138b7f52373679b9367)）：被抓时显示失败页、时间结束时显示胜利页，展示得分、收集数与金币，并提供返回菜单入口。
+- **全屏开始界面**（[`fb1048e`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/fb1048eed3518b2e6ce43f1d4554f2407ef2b0ed)）：新增全屏标题背景 SVG、开始页艺术字标题、开始按钮、语言切换与退出入口，点击开始后进入选关。
+- **输入配置整理**（[`63e28e9`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/63e28e9df8afce209a991bed23849e8779357151)）：由 Godot 编辑器重写输入事件的序列化格式，键位语义不变。
+- **共享进度记录**（[`5279fd1`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/5279fd1bc5407f0aaea972341399f1074d70a74a)、[`3bf7eb1`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/3bf7eb1946d82913a227aaf8bcf6d119a761149c)）：维护 README 的试玩进度表，补充 2026-12-05／12-06 的合并记录与负责人字段。
+
+验证情况：11-19 的 UI 整理在 Godot 4.5.1 下完成资源导入、8 项无头回归，并做过 960×540 中英文菜单的原生截图检查；结算页、开始页和 HUD 配色等提交本身未附带新的构建或浏览器试玩证据，浏览器验收仍待小组补充。界面设计与验证边界见 [UI_DESIGN.md](UI_DESIGN.md)。
+
 ## 存档状态提示
 
 - 打开游戏时区分“首次游玩没有存档”“无法读取原存档”“可以读取但无法写入新进度”。读取成功后只使用独立临时键检查可写性，不修改原存档键。
