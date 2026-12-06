@@ -32,7 +32,7 @@
 | 2026-11-24 | [`ebc4605`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/ebc4605830f0ab3e52df53d732299fa92f2de5a0) | Godot 4.5.1 音频专项无头检查；浏览器听感待验收 | 为四张地图及拾取、道具、危险和结算制作配乐与音效 | 已接入并随 [PR #10](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/pull/10) 合并 | LiuYiqun7 负责音频；小组试玩核对音量与听感 |
 | 2026-11-26 | [`0c87019`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/0c87019b85cf06428a52dcc1ccc4d2ff82d34e34) | Godot 4.5.1 动物接近音效专项无头检查 | 根据试玩反馈，在动物视野靠近玩家时加入四种动物提示声 | 已实现并合并；实际听感待试玩 | LiuYiqun7 负责音效；小组检查提示时机与频率 |
 | 2026-11-26 | [`13165e6`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/13165e67469ecd6ad7c7a769c5fc678ea64907f8)／[`6be5e0d`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/6be5e0d0c4b46f1a4ee2dc8ac924a24e651c2e9e) | Godot 原生界面及启动流程检查 | 根据反馈增加开始画面，以游戏截图为参考细化月夜农场像素背景，素材由 AI 辅助生成 | 已合并；开始后进入选关 | LiuYiqun7 负责开始页与素材；小组检查界面可读性 |
-| 2026-12-04 | [PR #10](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/pull/10)／`48d01ad` | Godot 4.5.1 固定帧率无头检查覆盖开始、音频、动物提示、对局及地图进度；部分退出时出现资源占用提示 | 合并音频与开始画面，并处理主线结算和菜单冲突 | 已合并至 main；浏览器听感与实际试玩待验收 | LiuYiqun7 整合；小组补充浏览器试玩记录 |
+| 2026-12-04 | [PR #10](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/pull/10)／`48d01ad` | Godot 4.5.1 固定帧率无头检查覆盖开始、音频、动物提示、对局及地图进度；部分退出时出现资源占用提示 | 合并音频与开始画面，并处理主线结算和菜单冲突 | 已合并至 main；浏览器听感与实际试玩待验收 | LiuYiqun7（音频）；刘派（界面/UI）；小组补充浏览器试玩记录 |
 
 | 待办事项 | 版本／环境（实测时填写） | 必须记录的观察 | 状态 | 负责人 |
 | --- | --- | --- | --- | --- |
