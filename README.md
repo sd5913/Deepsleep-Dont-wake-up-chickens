@@ -134,3 +134,8 @@ godot --headless --path . --export-release Web build/web/index.html
 六局均可持续收集和跨区移动，后期存在实际抓捕压力。本轮保留60秒局长、330移速和当前面积密度，未据单一自动路线改变数值。原生四图已检查移动后的HUD、连击、半透明提示和方向箭头。人工试玩应继续记录新玩家能否理解自动吸收与点击的区别、农夫箭头是否清楚、蛇蛋是否来得及躲避、音效听感、浏览器帧率与存档行为。
 
 新增检查包括 `tests/screen_coordinates.gd`（坐标、特殊物品点击、镜头更新时序、固定HUD、箭头生命周期）、`tests/farmer_arrival.gd`（四图末关入场路径和搜寻／离场）、`tests/pacing_playtest.gd`（六局自动试玩及指标）。运行方式沿用 `godot --headless --audio-driver Dummy --path . --fixed-fps 60 --script 文件路径`。Web导出仍需要匹配的4.5.1模板。
+
+
+## Final delivery review / 最终交付检查
+
+[课程要求、已知问题、素材署名缺口与真人验收待办](DELIVERY_REVIEW.md)。目标受众：喜欢短局像素收集与躲避的电脑玩家。建议使用桌面浏览器或 Godot 4.5.1 Standard；触屏操作未适配。游戏运行无需 API 密钥；存档仅保存在当前设备/浏览器。AI（ChatGPT/Codex）用于开发协助、检查和本次性能修复；各素材的具体工具与许可仍须由提供素材的组员补齐。

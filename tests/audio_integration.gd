@@ -18,6 +18,7 @@ func run() -> void:
   game.begin_round(1,i)
   check(game.audio.music.stream == game.audio.TRACKS[i-1],"Map selects correct music")
   check(game.audio.music.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD,"Music loops")
+  check(absf(float(game.audio.music.stream.loop_end) / game.audio.music.stream.mix_rate - game.audio.music.stream.get_length()) < 0.001,"Compressed music loops across the entire track")
   game.abandon_round()
  game.begin_round(2,1)
  var drop = game.powerups.spawn_at(0,game.player.position)
