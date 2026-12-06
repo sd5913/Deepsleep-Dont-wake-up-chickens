@@ -19,6 +19,8 @@ func run():
  game.ui.room_buttons[2].pressed.emit()
  assert(game.selected_level == 3)
  game.ui._menu_navigate("upgrades")
+ for button in game.ui.room_buttons:
+  assert(button.disabled and button.focus_mode == Control.FOCUS_NONE)
  game.profile.coins = 100
  game.ui._menu_navigate("upgrades")
  game.ui.upgrade_buttons[0].pressed.emit()

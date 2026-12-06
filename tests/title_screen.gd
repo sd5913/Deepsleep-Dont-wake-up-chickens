@@ -19,9 +19,11 @@ func run() -> void:
  expect(not game.ui.hud_root.visible,"Title hides HUD")
  game.ui.primary_button.pressed.emit()
  await process_frame
- expect(game.ui.overlay.visible and game.ui.room_buttons.size() == 4,"Start opens selection")
+ expect(game.ui.overlay.visible and game.ui.map_buttons.size() == 4 and game.ui.room_buttons.is_empty(),"Start opens map selection")
  expect(not game.running and not game.transitioning,"Selecting a level is still required")
- expect(game.ui.room_buttons.size()==4 and game.ui.map_buttons.size()==4,"Four maps and four rooms remain available")
+ game.ui.map_buttons[0].pressed.emit()
+ await process_frame
+ expect(game.ui.room_buttons.size()==4 and game.ui.menu_page == "ready","Choosing a map opens four rooms")
  game.begin_round(1,1)
  expect(game.running and not game.ui.overlay.visible,"Round starts after selection")
  game.toggle_pause()
