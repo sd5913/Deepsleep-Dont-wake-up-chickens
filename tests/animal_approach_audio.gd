@@ -11,6 +11,7 @@ func run() -> void:
  expect(AnimalApproachAudio.sector_gap(Vector2(-80,0),Vector2.RIGHT,100,PI/4)>42.0,"Behind animal is not a threat")
  expect(AnimalApproachAudio.sector_gap(Vector2(60,75),Vector2.RIGHT,100,PI/4)>0.0,"Side edge margin")
  var game = load("res://scenes/arcade/game.tscn").instantiate()
+ game.free_stage_select = true # Explicit scenario access, independent of release defaults.
  game.profile = ArcadeProfile.new()
  game.profile.save_path = "user://animal-audio-test.json"
  game.profile.powerup_tutorials = [true,true,true]

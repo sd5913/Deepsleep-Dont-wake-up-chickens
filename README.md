@@ -8,7 +8,7 @@ The mechanics draw inspiration from *Vampire Survivors* and other survival horde
 
 ## Start playing
 
-- [Play the browser version](https://sd5913.github.io/Deepsleep-Dont-wake-up-chickens/) with a desktop keyboard and mouse. This free-selection version opens all four maps and 16 rooms.
+- [Play the browser version](https://sd5913.github.io/Deepsleep-Dont-wake-up-chickens/) with a desktop keyboard and mouse. Starts in English; select 中文 to switch to Chinese. New saves begin at coop 1-1, with each room unlocked after completing the previous one and the next map unlocked after room four.
 - For local play, install **Godot 4.5.1 Standard**, import the root `project.godot` and press **F5**. Uses Compatibility rendering; no .NET, extra plugins or API keys. Entry scene: `scenes/arcade/game.tscn`. Root `game.tscn` retains the earlier stealth prototype.
 - WASD / arrows move; ordinary ground items absorb within reach; left-click gold items, hidden snake eggs and resource stations; touch powerups to activate; Esc pauses or navigates back.
 - Main targets are desktop browsers and native desktop play. Web needs WebAssembly / WebGL 2.0 over HTTP(S); touch controls are not implemented. Saves stay on the current browser/device, without cross-device synchronization. Clearing site data removes local progress.
@@ -20,7 +20,7 @@ The mechanics draw inspiration from *Vampire Survivors* and other survival horde
 - **Replenishment:** ground resources spawn in batches throughout play. Stations visibly hold 2–6 items and refill after harvesting. Resources fly into the backpack with immediate score feedback.
 - **Chains:** another pickup within 2.2 seconds maintains the chain. Every 12 raises the multiplier, up to 4x. Losing a chain does not remove earned score. Feedback follows the player, with encouragement every fifth pickup. Timeout settles the run without a fixed item quota or extraction requirement.
 - **Progressive powerups:** room 1-2 introduces Double Badge (2x score, 6s); map 2-1 adds Big Basket (+35% reach, 6s); map 3-1 adds Stealth Shield (unseen by animals/farmer, 4s, without snake immunity). Earlier types remain in later maps. Eligible rooms start with 3–4 scattered powerups, at least about 160 world units apart at 1x zoom. Touch activates them. First contact pauses for teaching; confirmation grants the full duration and saves acknowledgement. Timers follow the player.
-- **Four themes:** collect eggs in the coop, wool in the sheepfold, pinecones in the squirrel yard and cabbages in the dog-patrolled garden. Four rooms per map. Sequential mode unlocks the next map after its fourth room; the current free-selection version exposes all rooms.
+- **Four themes:** collect eggs in the coop, wool in the sheepfold, pinecones in the squirrel yard and cabbages in the dog-patrolled garden. Four rooms per map. Rooms unlock sequentially after the previous room is completed; clearing room four unlocks the next map.
 - **Golden rewards:** eligible chicken, sheep and dog stages retain golden-animal events at 30 seconds in rooms 3–4, with another at 45 seconds in room 4. Squirrel maps use randomly spawned gold pinecones instead of golden squirrels. Ordinary items are worth one base point; gold items five.
 - **Coins and upgrades:** every five score points yield one coin. Coins survive replays, map changes and reopening. Reach, extra harvest and refill upgrades accumulate across four rooms in a map, resetting on a new map or replay. Upgrades can be bought before starting the selected map. Starting plays one transition, then enters the round; purchases do not start play.
 - **Progress and presentation:** room records, map totals and unlocks are saved. The roughly one-second running transition does not consume round time. An unfinished room restarts when revisited. Earlier saves preserve coins, buffs and first-map progress. Navy/gold pixel menus and HUD distinguish score, items and coins, with a segmented alert meter, final-ten-second cue and a separate pause card.
@@ -54,7 +54,7 @@ Menus separate map selection and room preparation, with centered upgrade/help di
 
 ### Saves
 
-Coins, records, unlocks and teaching acknowledgements are local. Buffs persist between rooms on one map, reset on replay/map change, and never erase coins. Free selection does not directly change the map-unlock count; `ArcadeGame.free_stage_select=false` restores sequential progression.
+Coins, records, unlocks and teaching acknowledgements are local. Buffs persist between rooms on one map, reset on replay/map change, and never erase coins. `ArcadeGame.free_stage_select=false` is the default: rooms unlock sequentially, and capture does not unlock the next room. Existing saved coins and progress are retained. Development tests can explicitly opt into free selection.
 
 Unreadable or unrecognized saves use temporary progress without overwriting the original. Write failures preserve in-memory progress and show a warning, updated after a later successful save. Browser privacy/storage policies can affect persistence.
 
@@ -95,6 +95,7 @@ Development, integration, feedback and checks in date order (Hong Kong time). Th
 | 2026-12-06 | Liu Pai / 刘派 | Split map selection from preparation after feedback; centered upgrade/help dialogs, reduced panel sizes and added lightly animated farm scenery, back navigation, quit confirmation and a Web end screen. | PR #12 and menu interaction checks; main panels 87%, dialogs 82%, with no patrol AI in the scenery. | [`4dde63c`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/4dde63c), [`8285d63`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/8285d63), [`f578a3d`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/f578a3d), [`3c1eabb`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/3c1eabb) |
 | 2026-12-06 | Liu Pai / 刘派 | Clarified current mechanics and confirmed iterative GPT generation, selection and revision of the game images. | Credits and revision history. | [`376fb92`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/376fb92), [`5a9854d`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/5a9854d) |
 | 2026-12-06 | FAN Wenqing | Fixed per-frame Web music resume/buffer copying; reduced repeated pickup work, shared theme materials and limited decorative redraws; restored Web templates and configured automatic GitHub Pages publishing. | 20 regressions, Chrome audio checks and seeded performance comparison; coop finale median frame interval 67.1→21.8ms. | Performance and publishing update |
+| 2026-12-06 | FAN Wenqing | Made English the startup language with manual Chinese switching; restored sequential room/map unlocking without advancement on capture. | Native 16-room progression and Chrome startup, language switching, locked-entry and first-room unlock checks. | Language and progression update |
 
 ## Contributions and workload
 

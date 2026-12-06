@@ -23,12 +23,14 @@ func run() -> void:
 			var start := ArcadeDifficulty.for_stage(map_index,1)
 			expect(start.pressure > ArcadeDifficulty.for_stage(map_index-1,1).pressure and start.pressure < ArcadeDifficulty.for_stage(map_index-1,4).pressure,"A new chapter must start above the previous start but below its finale")
 	var game: ArcadeGame = load("res://scenes/arcade/game.tscn").instantiate()
+	game.free_stage_select = true # Explicit scenario access, independent of release defaults.
 	game.profile = ArcadeProfile.new()
 	game.profile.powerup_tutorials = [true,true,true]
 	game.profile.save_path = SAVE
 	game.use_fixed_seed = true
 	game.guards_enabled = false
 	root.add_child(game)
+	game.ui.language = "zh" # This scenario checks Chinese warning text.
 	await tick(4)
 	game.set_process(false)
 	game.begin_round(2,1)

@@ -7,6 +7,7 @@ func check(ok: bool, message: String) -> void:
   push_error(message)
 func run() -> void:
  var game = load("res://scenes/arcade/game.tscn").instantiate()
+ game.free_stage_select = true # Explicit scenario access, independent of release defaults.
  game.profile = ArcadeProfile.new()
  game.profile.save_path = "user://audio-integration-test.json"
  game.profile.powerup_tutorials = [true,true,true]

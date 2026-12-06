@@ -19,6 +19,7 @@ func freeze_guards(game: ArcadeGame) -> void:
 func run() -> void:
 	root.size = Vector2i(960,540)
 	var game: ArcadeGame = load("res://scenes/arcade/game.tscn").instantiate()
+	game.free_stage_select = true # Explicit scenario access, independent of release defaults.
 	game.profile = ArcadeProfile.new()
 	game.profile.save_path = SAVE
 	game.profile.coins = 100

@@ -16,6 +16,7 @@ func tick(frames: int) -> void:
 func run() -> void:
 	root.size = Vector2i(960,540)
 	var game: ArcadeGame = load("res://scenes/arcade/game.tscn").instantiate()
+	game.free_stage_select = true # Explicit scenario access, independent of release defaults.
 	game.profile = ArcadeProfile.new()
 	game.profile.save_path = "user://screen-coordinates-test.json"
 	game.profile.powerup_tutorials = [true,true,true]

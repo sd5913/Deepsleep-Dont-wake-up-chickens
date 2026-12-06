@@ -15,7 +15,7 @@ const ANIMAL_ART := preload("res://scenes/arcade/animal_art.gd")
 @export var use_fixed_seed := false
 @export var fixed_seed := 7
 @export var guards_enabled := true
-@export var free_stage_select := true
+@export var free_stage_select := false
 @export_range(30.0,220.0,5.0) var base_pickup_radius := 70.0
 var profile: ArcadeProfile
 var selected_level := 1

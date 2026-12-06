@@ -12,6 +12,7 @@ func expect(value: bool, message: String) -> void:
 
 func run() -> void:
 	var game = load("res://scenes/arcade/game.tscn").instantiate()
+	game.free_stage_select = true # Explicit scenario access, independent of release defaults.
 	game.profile = ArcadeProfile.new()
 	game.profile.save_path = "user://browser-performance-test.json"
 	game.profile.browser_key = "browser-performance-test"

@@ -32,7 +32,7 @@ jobs:
       - name: Check collection and camera behavior
         run: |
           GODOT="$HOME/.cache/sd5913-godot-4.5.1/godot"
-          for test in auto_absorb camera_follow screen_coordinates browser_performance menu_navigation; do
+          for test in auto_absorb camera_follow screen_coordinates browser_performance menu_navigation title_screen map_progression; do
             "$GODOT" --headless --audio-driver Dummy --path . --fixed-fps 60 --script "tests/$test.gd"
           done
       - name: Export release Web game

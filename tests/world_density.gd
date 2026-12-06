@@ -17,6 +17,7 @@ func reachable(game: ArcadeGame, point: Vector2, tolerance := 2.0) -> bool:
 
 func run() -> void:
 	var game: ArcadeGame = load("res://scenes/arcade/game.tscn").instantiate()
+	game.free_stage_select = true # Explicit scenario access, independent of release defaults.
 	game.profile = ArcadeProfile.new()
 	game.profile.save_path = "user://world-density-test.json"
 	game.profile.powerup_tutorials = [true,true,true]

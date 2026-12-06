@@ -19,7 +19,7 @@ const FONT := preload("res://assets/fonts/CoopUI.ttf")
 const PIXEL := preload("res://assets/fonts/PressStart2P-Regular.ttf")
 const STAGE_ZH := ["小鸡舍", "鸡舍院落", "扩建农场", "大型农场"]
 const STAGE_EN := ["Coop", "Yard", "Farm", "Estate"]
-var language := "zh"
+var language := "en"
 var screen: Control
 var hud_root: Control
 var hud_chrome: Control

@@ -36,6 +36,7 @@ func run() -> void:
 			var expected := 0 if map_index == 1 and room == 1 else mini(map_index,3)
 			expect(ArcadePowerup.available_for(map_index,room).size() == expected,"Pools must unlock at 1-2, 2-1, 3-1 and retain earlier types")
 	var game: ArcadeGame = load("res://scenes/arcade/game.tscn").instantiate()
+	game.free_stage_select = true # Explicit scenario access, independent of release defaults.
 	game.profile = ArcadeProfile.new()
 	game.profile.save_path = SAVE
 	game.profile.coins = 123

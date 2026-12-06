@@ -3,6 +3,7 @@ func _initialize(): call_deferred("run")
 func run():
  root.size = Vector2i(1280,720)
  var game = load("res://scenes/arcade/game.tscn").instantiate()
+ game.free_stage_select = true # Explicit scenario access, independent of release defaults.
  game.profile = ArcadeProfile.new()
  game.profile.save_path = "user://menu-preview-only.json"
  root.add_child(game)
