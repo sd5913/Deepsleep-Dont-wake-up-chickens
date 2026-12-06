@@ -338,8 +338,9 @@ func _process(delta: float) -> void:
 
 func _absorb_nearby_items() -> void:
 	if not running or get_tree().paused: return
+	var radius_squared := pow(pickup_radius(),2)
 	for egg: ArcadeEgg in eggs.duplicate():
-		if not egg.golden and not egg.has_snake and can_collect_point(egg.position):
+		if not egg.golden and not egg.has_snake and player.position.distance_squared_to(egg.position) <= radius_squared and can_collect_point(egg.position):
 			_collect_egg(egg)
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -414,9 +415,12 @@ func _update_pickup_feedback(point: Vector2) -> void:
 	var target := _pickup_target_at(point)
 	var reachable := is_instance_valid(target) and can_collect_point(target.position)
 	if target is ArcadeNest and target.stock <= 0: reachable = false
+	var radius_squared := pow(pickup_radius(),2)
 	for egg in eggs:
-		egg.modulate.a = 1.0 if can_collect_point(egg.position) else 0.68
-		egg.highlighted = reachable and target is ArcadeEgg and can_collect_point(egg.position)
+		var in_reach := player.position.distance_squared_to(egg.position) <= radius_squared and can_collect_point(egg.position)
+		var opacity := 1.0 if in_reach else 0.68
+		if not is_equal_approx(egg.modulate.a,opacity): egg.modulate.a = opacity
+		egg.highlighted = reachable and target is ArcadeEgg and in_reach
 	for nest in nests:
 		nest.highlighted = reachable and nest == target
 	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if reachable else Input.CURSOR_ARROW)

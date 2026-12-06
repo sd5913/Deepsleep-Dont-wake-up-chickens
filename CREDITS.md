@@ -43,6 +43,6 @@ The optional Cloudflare workflow `.github/workflows/deploy.yml` uses the GitHub 
 | Secret | `CLOUDFLARE_API_TOKEN` |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` |
 
-Configure these through GitHub Actions/environment settings and run the workflow manually. Credentials stay in platform settings, outside Git. This workflow is separate from the current GPT Site publication.
+Configure these through GitHub Actions/environment settings and run the workflow manually. Credentials stay in platform settings, outside Git. The primary host is GitHub Pages, deployed by `.github/workflows/pages.yml` without additional secrets. The earlier GPT Site remains a separate demo.
 
-在GitHub Actions／环境设置中配置后手动运行。凭据不写入仓库；此备用工作流与当前GPT Site发布分别进行。
+在GitHub Actions／环境设置中配置后手动运行。凭据不写入仓库；主发布使用 `.github/workflows/pages.yml` 部署到GitHub Pages，无需额外密钥；早期GPT Site作为独立试玩页保留。

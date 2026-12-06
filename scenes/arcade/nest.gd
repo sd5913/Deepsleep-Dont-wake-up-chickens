@@ -13,6 +13,7 @@ var theme_index := 0
 var plant_growth: Array[float] = []
 var highlighted := false:
 	set(value):
+		if highlighted == value: return
 		highlighted = value
 		modulate = Color(1.14,1.1,1.03) if value else Color.WHITE
 
@@ -91,7 +92,7 @@ func take() -> bool:
 	return true
 
 func _process(delta: float) -> void:
-	if theme_index == 3:
+	if theme_index == 3 and plant_growth.any(func(age: float): return age < 1.0):
 		for i in range(plant_growth.size()): plant_growth[i] = minf(1.0,plant_growth[i]+delta/0.6)
 		tray.queue_redraw()
 	if refill_left > 0.0:

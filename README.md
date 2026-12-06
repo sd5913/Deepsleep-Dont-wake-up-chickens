@@ -1,6 +1,6 @@
 # Pocket Harvest · Night Coop
 
-[简体中文](README.cn.md) · [Play in your browser](https://night-coop-play-7k2.limberpetunia4.chatgpt.site)
+[简体中文](README.cn.md) · [Play in your browser](https://sd5913.github.io/Deepsleep-Dont-wake-up-chickens/)
 
 A single-player pixel-art collection game for desktop players who enjoy short rounds, route choices and evasion. Gather eggs, wool, pinecones and cabbages across four maps and 16 rooms. Each round lasts 60 seconds: collect, avoid animal sight and the farmer, then spend your earnings on upgrades.
 
@@ -8,7 +8,7 @@ The mechanics draw inspiration from *Vampire Survivors* and other survival horde
 
 ## Start playing
 
-- [Play the browser version](https://night-coop-play-7k2.limberpetunia4.chatgpt.site) with a desktop keyboard and mouse. This free-selection version opens all four maps and 16 rooms.
+- [Play the browser version](https://sd5913.github.io/Deepsleep-Dont-wake-up-chickens/) with a desktop keyboard and mouse. This free-selection version opens all four maps and 16 rooms.
 - For local play, install **Godot 4.5.1 Standard**, import the root `project.godot` and press **F5**. Uses Compatibility rendering; no .NET, extra plugins or API keys. Entry scene: `scenes/arcade/game.tscn`. Root `game.tscn` retains the earlier stealth prototype.
 - WASD / arrows move; ordinary ground items absorb within reach; left-click gold items, hidden snake eggs and resource stations; touch powerups to activate; Esc pauses or navigates back.
 - Main targets are desktop browsers and native desktop play. Web needs WebAssembly / WebGL 2.0 over HTTP(S); touch controls are not implemented. Saves stay on the current browser/device, without cross-device synchronization. Clearing site data removes local progress.
@@ -64,7 +64,8 @@ Development, integration, feedback and checks in date order (Hong Kong time). Th
 
 | Date | Contributor | Work and changes | Checks / feedback | Commits |
 | --- | --- | --- | --- | --- |
-| 2026-11-05 | FAN Wenqing | Proposed the night-farm stealth collection loop and staged the work around observation, searching, alarms, hiding and gathering, using the Catch the Light starter. | Concept discussion and repository setup. | [`0f200ed`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/0f200ed) |
+| Before 2026-11-05 | Liu Pai / 刘派, FAN Wenqing | Jointly proposed the night-farm stealth collection concept and discussed observation, searching, alarms, hiding and returning to collection. | Reconstructed from the two members' concept discussions. | — |
+| 2026-11-05 | FAN Wenqing | Began the initial build from the shared concept, establishing the repository and development baseline using the Catch the Light starter. | Repository initialization. | [`0f200ed`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/0f200ed) |
 | 2026-11-09 | FAN Wenqing | Configured Godot 4.5.1, templates and three export targets; built the first coop prototype with movement/collision, three crates, six nests, a 120-second/six-egg objective, held-E search, extraction, pause and restart. | Movement, search, cancellation and settlement checks; resolved early template-path issues before the later exports. | [`a1a72a7`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/a1a72a7) |
 | 2026-11-09 | FAN Wenqing | Added two patrolling hens, visible occluded sight cones, noise, alert, farmer arrival, obstacle-aware pursuit, last-seen search and retreat. | Checked sight and capture through walls; the prototype used alert 60, whereas the current game uses 100. | [`a1a72a7`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/a1a72a7) |
 | 2026-11-09 | FAN Wenqing | Implemented seeded stock, anti-reroll rewards, feed bait and patrol recovery; added 56-pixel-grid layouts, safe starts, reachability checks, 12 retries and a fixed fallback. | Stage checks covered 192 stock/goal combinations and 96 layout seeds; a later sample covered 256 seeds. Samples may overlap. | [`a1a72a7`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/a1a72a7) |
@@ -72,9 +73,7 @@ Development, integration, feedback and checks in date order (Hong Kong time). Th
 | 2026-11-09 | FAN Wenqing | Added bilingual UI and retained language selection; split the READMEs and documented feature entry points, building and handoff. | Bilingual runtime, documentation links and contemporary three-platform export checks. | [`92f8bb6`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/92f8bb6), [`9a220ce`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/9a220ce), [`dfde567`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/dfde567), [`80ab256`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/80ab256) |
 | 2026-11-12 | Liu Pai / 刘派 | Improved hen movement, added a roaming hen, and integrated pixel characters, farm scenery and scaling adjustments. | Integrated through PR #1; movement and art iterations are retained in Git. | [`b0aa752`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/b0aa752), [`166a036`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/166a036), [`3483fa1`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/3483fa1), [`494ea88`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/494ea88) |
 | 2026-11-12 | Liu Pai / 刘派 | Shifted from extraction objectives toward timed scoring; iterated recoverable alert, bait, resource stations, four growing rooms and upgrades, restoring patrols and local click gathering. | Established the arcade direction, subsequently refined to 60-second rounds. | [`c2a3f03`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/c2a3f03), [`0ae7ad1`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/0ae7ad1), [`d03ecd6`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/d03ecd6), [`9ded2c5`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/9ded2c5), [`9d617e4`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/9d617e4) |
-| 2026-11-12 | FAN Wenqing | Organized shared-repository collaboration and integrated teammate PR #1. | Merge history; feature authorship remains with the original contributors. | [`0a0f3c8`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/0a0f3c8) |
 | 2026-11-13 | Liu Pai / 刘派 | Added opening grace, global roaming and more forgiving gathering; experimented with an early large-map follow camera. | The early large-map experiment was reverted the next day (0cf426b); the current camera was implemented in December. | [`a524eba`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/a524eba), [`8bc20c6`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/8bc20c6) |
-| 2026-11-13 | FAN Wenqing | Integrated teammate PR #2 and continued synchronizing shared main. | PR and local revision checks. | [`1fa4359`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/1fa4359) |
 | 2026-11-14 | Liu Pai / 刘派 | Expanded to 16 rooms across coop, sheepfold, squirrel yard and garden; added persistent coins, snake eggs, free stage selection and themed presentation. | Four-map and snake-egg implementations entered the shared source. | [`175215d`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/175215d), [`185f45f`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/185f45f), [`33f0638`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/33f0638) |
 | 2026-11-15 | Liu Pai / 刘派 | Refined whole-ring gathering, slower farmers, escaping pursuit and single-click round starts. | Merged in PR #4 on 16 November (2bfea84), with headless/native checks and CI export records. | [`92c3842`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/92c3842) |
 | 2026-11-16 | Liu Pai / 刘派 | Reduced later-stage sight cones and kept displayed range aligned with actual detection. | PR #5 merged; CI exports and native sight comparisons recorded. | [`bbde8bd`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/bbde8bd), [`c1306ea`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/c1306ea) |
@@ -82,26 +81,20 @@ Development, integration, feedback and checks in date order (Hong Kong time). Th
 | 2026-11-16 | Liu Pai / 刘派 | Iterated Double Badge, Big Basket and Stealth Shield in the browser version, with touch activation, first-use teaching and actor-side timers. | Website updated first; source synchronized on 19 November. | [`f85a7d5`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/f85a7d5) |
 | 2026-11-19 | Liu Pai / 刘派 | Synchronized progressive powerups, distributed placement and refreshed farm UI into the shared repository. | PR #7; Godot import, headless regression and Web export records. | [`f85a7d5`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/f85a7d5), [`d98ac1f`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/d98ac1f) |
 | 2026-11-19 | Yan Yiming | Created six button-state textures, 13 map/room/function icons and a menu background; unified navy/gold styling and fixed text offsets and focus shading. | Godot 4.5.1 import, eight headless regressions and 960×540 Chinese/English native screenshot checks. | [`f8b184f`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/f8b184f) |
-| 2026-11-19 | FAN Wenqing | Updated the original development checkout, checking the entry scene and local configuration. | Import passed; that Web export was blocked by missing matching templates. | [`ad0f42f`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/ad0f42f) |
 | 2026-11-24 | Liu Yiqun | Added four map music loops and sound effects for gathering, chains, powerups, danger, snakes and settlement. | Audio-specific headless checks; subsequently integrated in PR #10. | [`ebc4605`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/ebc4605) |
 | 2026-11-26 | Liu Yiqun | Responded to feedback with soft calls for four animal types approaching the vision edge, using global and per-animal cooldowns. | Animal-approach audio checks. | [`0c87019`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/0c87019) |
 | 2026-11-26 | Liu Yiqun | Integrated a start screen and iterated the moonlit farm title presentation, leading into stage selection. | Native startup and UI checks; image-production attribution is recorded in Credits. | [`13165e6`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/13165e6), [`6be5e0d`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/6be5e0d) |
 | 2026-11-26 | Yan Yiming | Narrowed the score panel and changed the alert bar/border to warm gold, with bright yellow above 80. | HUD script change committed. | [`4504eaf`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/4504eaf) |
-| 2026-11-26 | Giovanni Lion | Reviewed first-run UI and fixed alert localization; improved desktop archives and guarded Pages deployment configuration, correcting macOS lipo argument order. | Additional repository contribution; deployment configuration continued to evolve. | [`7b87785`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/7b87785), [`5da5c9f`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/5da5c9f), [`6e872c4`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/6e872c4) |
-| 2026-12-03 | Yan Yiming | Added win/loss result pages, score/item/coin summaries and return navigation; normalized input serialization; added a full-screen title, language switch and quit entry. | Input semantics retained; title leads to selection and results return to the menu. | [`5d9724b`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/5d9724b), [`63e28e9`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/63e28e9), [`fb1048e`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/fb1048e) |
+| 2026-11-26 | Giovanni Lion (instructor) | Reviewed first-run UI and fixed alert localization; improved desktop archives and guarded Pages deployment configuration, correcting macOS lipo argument order. | Instructor feedback and technical support, separate from student workload. | [`7b87785`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/7b87785), [`5da5c9f`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/5da5c9f), [`6e872c4`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/6e872c4) |
+| 2026-12-03 | Yan Yiming | Added win/loss result pages, score/item/coin summaries and return navigation; added a full-screen title, language switch and quit entry. | title leads to selection and results return to the menu. | [`5d9724b`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/5d9724b), [`fb1048e`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/fb1048e) |
 | 2026-12-04 | Liu Yiqun / Liu Pai | Reconciled audio and title presentation with the main menu/results and merged PR #10. | Fixed-frame-rate headless checks covered startup, audio, cues, rounds and map progression. | [`62d4d32`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/62d4d32), [`48d01ad`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/48d01ad) |
-| 2026-12-04 | FAN Wenqing | Established a new local checkout, integrated title/audio/UI updates and reviewed gameplay responsibilities in the code. | Checked local/remote revisions and established the baseline for the large-map work. | [`4504eaf`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/4504eaf), [`fb1048e`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/fb1048e), [`48d01ad`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/48d01ad) |
 | 2026-12-05 | FAN Wenqing | Configured the godot command and maximized startup; changed ordinary ground resources to proximity absorption while preserving cover, chains, audio and backpack effects; reduced notices to 440×36 at 55% opacity. | Automatic-gathering regression; special items retain click interaction. | [`0b2bfbb`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/0b2bfbb) |
 | 2026-12-05 | FAN Wenqing | Expanded rooms with a fixed-1x smooth follow camera, map/shake limits, tiled floors, edge decoration and area-scaled resources, obstacles and animals. | 48 population/distribution/safe-start/navigation checks across 16 rooms and three seeds. | [`0b2bfbb`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/0b2bfbb) |
 | 2026-12-05 | FAN Wenqing | Corrected world/viewport/UI coordinates and post-camera feedback; added an offscreen farmer arrow and prevented departure before reaching the reported area. | Added six tests and updated four; all 18 at that revision passed, with native checks on four themes and six scripted runs. | [`0b2bfbb`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/0b2bfbb) |
-| 2026-12-05 | FAN Wenqing | Synchronized English mechanics, map/density/audio settings, coordinates, farmer indicators and the six-run log. | Checked key values and links in both languages. | [`e41f939`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/e41f939) |
 | 2026-12-06 | Liu Pai / 刘派 | Addressed large-map stutter by skipping offscreen cone geometry and out-of-range cover corners; corrected compressed-music loop endpoints. | PR #11; native sampled work fell from about 6.19ms to 2.41ms, not a browser FPS measurement. | [`0868b4a`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/0868b4a), [`60b0b3f`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/60b0b3f) |
 | 2026-12-06 | Liu Pai / 刘派 | Split map selection from preparation after feedback; centered upgrade/help dialogs, reduced panel sizes and added lightly animated farm scenery, back navigation, quit confirmation and a Web end screen. | PR #12 and menu interaction checks; main panels 87%, dialogs 82%, with no patrol AI in the scenery. | [`4dde63c`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/4dde63c), [`8285d63`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/8285d63), [`f578a3d`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/f578a3d), [`3c1eabb`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/3c1eabb) |
 | 2026-12-06 | Liu Pai / 刘派 | Clarified current mechanics and confirmed iterative GPT generation, selection and revision of the game images. | Credits and revision history. | [`376fb92`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/376fb92), [`5a9854d`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/5a9854d) |
-| 2026-12-06 | Yan Yiming | Updated shared progress and UI/flow contribution records. | README history. | [`5279fd1`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/5279fd1), [`3bf7eb1`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/3bf7eb1), [`4ea7ea9`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/4ea7ea9), [`083aff6`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/083aff6) |
-| 2026-12-06 | Liu Yiqun | Documented music, sound effects, animal-approach cues and title-screen contributions. | README history. | [`e006d66`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/e006d66) |
-| 2026-12-06 | FAN Wenqing | Reconstructed workload from earlier development chats, prototype records and Git history; improved run/publishing instructions, then consolidated both timelines and contributor records. | Recorded traceable deliverables without estimating unrecorded hours. | [`514952e`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/514952e), [`f43b05a`](https://github.com/sd5913/Deepsleep-Dont-wake-up-chickens/commit/f43b05a) |
-| 2026-12-06 | FAN Wenqing | Confirmed Canvas submission and admin access for members, retaining the current game version for delivery; reported some stutter in local browser play. | Reported user feedback; existing GPT Site demo retained. | — |
+| 2026-12-06 | FAN Wenqing | Fixed per-frame Web music resume/buffer copying; reduced repeated pickup work, shared theme materials and limited decorative redraws; restored Web templates and configured automatic GitHub Pages publishing. | 20 regressions, Chrome audio checks and seeded performance comparison; coop finale median frame interval 67.1→21.8ms. | Performance and publishing update |
 
 ## Contributions and workload
 
@@ -109,19 +102,19 @@ Recorded deliverables are used here because working hours were not logged; no ho
 
 ### FAN Wenqing — contribution and workload record
 
-Git author names: `Thermomento`.
+Git author names: `Thermomento`. The original concept was proposed jointly with Liu Pai; FAN Wenqing then began the initial implementation.
 
 | Scope | Work completed | Deliverables / record |
 | --- | --- | --- |
 | Concept and first prototype | Planned ten stages; movement, collisions, searching, alert, patrols, bait, farmers, randomized layouts, HUD and settlement. | a1a72a7: 58 files, +3,580/−82, including source, resources, imports and documentation. |
 | Prototype checks and handoff | 192 stock/goal combinations, 96 layout seeds, a later 256-seed sample, eight restarts, four window sizes; automated Windows/Web completion and Linux export. | Bilingual UI, READMEs and feature handoff; test samples are not additive. |
-| Shared repository integration | Collaborator setup, PR #1/#2 integration, repeated main synchronization and code/feature review. | 0a0f3c8, 1fa4359 and local development records. |
+| Web performance and publishing | Fixed repeated audio-buffer allocation and dense pickup work, reduced decorative redraws, restored templates and configured automatic main-to-Pages exports; added profiling and regression scripts. | game_audio, game, egg, nest, theme_sprites and the Pages workflow; same-machine Chrome comparison. |
 | Large maps and collection | Proximity absorption, maximized startup, compact translucent notices, four map sizes, smooth camera, density/navigation, coordinates and farmer indicators. | 0b2bfbb: 26 files, +710/−66, including tests and documentation. |
-| Regression and bilingual records | Added six and updated four tests; 18 passed at that version, 48 generation checks and six scripted runs; synchronized English and consolidated contributor history. | e41f939, 514952e, f43b05a and this bilingual consolidation. |
+| Regression and pacing | Added six and updated four tests; 18 passed at that version, 48 generation checks and six scripted runs; recorded the six scripted pacing runs. | 0b2bfbb and the regression scripts. |
 
 ### Liu Pai / 刘派 — contribution and workload record
 
-Git author names: `pai liu / liupai-rachel / 刘派`.
+Git author names: `pai liu / liupai-rachel / 刘派`. Co-proposed the initial night-farm concept with FAN Wenqing.
 
 | Scope | Work completed | Deliverables / record |
 | --- | --- | --- |
@@ -138,7 +131,7 @@ Git author names: `YanYiming57`.
 | --- | --- | --- |
 | Pixel UI components | Six button-state textures, 13 map/room/function icons and a menu background; unified navy/gold styling, 9-slice and focus treatment. | f8b184f; text alignment/focus fixes, eight regressions and bilingual captures. |
 | HUD and results | Narrowed the score panel and introduced gold alert styling; implemented win/loss pages, score/items/coins and return navigation. | 4504eaf, 5d9724b. |
-| Title, input and records | Full-screen title/background lettering, start/language/quit controls, input serialization cleanup, shared progress and contribution records. | 63e28e9, fb1048e, 5279fd1, 3bf7eb1, 4ea7ea9, 083aff6. |
+| Title screen | Full-screen title/background lettering, start/language/quit controls. | fb1048e. |
 
 ### Liu Yiqun — contribution and workload record
 
@@ -150,13 +143,13 @@ Git author names: `LiuYiqun7 / LiuYiqun`.
 | Animal approach cues | Soft calls for four animal types, a 42-unit edge test, 2.4-second global/five-second per-animal cooldowns and protection-state suppression. | 0c87019; animal_approach_audio checks. |
 | Start screen and integration | Start-screen/moonlit farm presentation iterations; reconciled title, menu, settlement and audio conflicts during integration, and documented contributions. | 13165e6, 6be5e0d, 62d4d32, PR #10, e006d66. Image-production attribution follows Credits. |
 
-### Giovanni Lion — contribution and workload record
+## Instructor feedback and technical support — Giovanni Lion
 
-Git author names: `Giovanni Lion`.
+Giovanni Lion is the course instructor. His feedback and repository fixes are recorded separately from team contributions.
 
 | Scope | Work completed | Deliverables / record |
 | --- | --- | --- |
-| Additional repository support | First-run UI review, alert-localization fix, desktop packaging/guarded Pages configuration and a macOS packaging-argument correction. | 7b87785, 5da5c9f, 6e872c4; recorded separately from the four team members' feature work. |
+| Additional repository support | First-run UI review, alert-localization fix, desktop packaging/guarded Pages configuration and a macOS packaging-argument correction. | 7b87785, 5da5c9f, 6e872c4; instructor support, excluded from student workload. |
 
 ## Playtests and checks
 
@@ -199,16 +192,27 @@ Open `http://localhost:8000`. In Linux cloud environments, `.codex/setup.sh` con
 
 ## Publishing and performance
 
-Delivery uses the current 6 December 2026 main-line game version, with the GPT Site demo linked above. Source commits and website publication are separate operations.
+Delivery uses GitHub Pages, linked above. Pushing main runs the `Publish game to GitHub Pages` workflow: regressions, export and deployment. The published `version.txt` identifies the full deployed commit.
 
 | Option | How it fits |
 | --- | --- |
-| Current GPT Site | Existing playable link retained. |
+| Earlier GPT Site | [Previous demo retained](https://night-coop-play-7k2.limberpetunia4.chatgpt.site); it does not automatically follow this repository's main branch. |
 | itch.io | Game-focused browser play and downloads. ZIP the Web export files with index.html at the archive root, create an HTML project, upload and enable browser play. [Official guide](https://itch.io/docs/creators/html5). |
-| GitHub Pages | Static Web exports published from this repository. Select GitHub Actions under Settings → Pages, then add export, Pages-artifact upload and deployment steps. [Official guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). |
+| GitHub Pages | Static Web exports published from this repository. This repository now uses `.github/workflows/pages.yml` to export and deploy on main pushes or manual runs. [Official guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). |
 | Cloudflare | An optional manual workflow exists at `.github/workflows/deploy.yml`; configuration is described in [CREDITS.md](CREDITS.md). |
 
-The current Web preset disables threads and uses Compatibility rendering. Compare windowed/fullscreen play and the hosted/local Web export in a WebGL 2.0 desktop browser with hardware acceleration enabled. Separate slow loading from frame-time stutter: changing hosts mainly affects distribution; sustained stutter needs Godot profiling of scripts, physics and drawing. This version already reduces offscreen cone generation. Further profiling could guide lower-frequency visual effects, fewer repeated HUD updates or batched ground-item work while preserving offscreen animal simulation and actual sight tests. A native desktop build is another option on machines constrained by browser performance. [Godot 4.5 Web documentation](https://docs.godotengine.org/en/4.5/tutorials/export/exporting_for_web.html).
+The Web preset disables threads and uses Compatibility rendering. Chrome profiling on 6 December exposed per-frame music resume assignments repeatedly copying a long audio buffer. The fix changes pause state only when the music toggle changes. Ground-item scans now prefilter using a cached radius before occlusion tests and avoid unchanged opacity assignments; theme items share materials. Decorative animations redraw at most 30 times/second, offscreen draw commands are not rebuilt, and mature ordinary cabbages stop redrawing. Animal patrols, actual sight and collection continue normally.
+
+Same-machine headless Chrome comparison, Intel Iris Xe / ANGLE D3D11 WebGL, seed 7, fixed 60Hz simulation, coop room 1-4: 45 warmup frames, then 240 samples. Both versions had 34 animals and 353 ground items:
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| Median frame interval | 67.1ms | 21.8ms |
+| P95 frame interval | 77.2ms | 27.6ms |
+| Absorption sampled call | 669.3μs | 256.0μs |
+| Pickup feedback sampled call | 1056.0μs | 587.3μs |
+
+Median interval fell about 67.5%. This is a fixed-workload automated browser sample, not a frame-rate guarantee for all devices. Consecutive final-room samples on all four maps no longer produced audio-allocation exceptions. The Web regression verifies that 120 steady playback updates create no new audio buffers. All 20 functional regressions passed; some native scripts still report resource-cleanup warnings on exit. `tests/performance_profile.gd` reproduces the seeded workload; `tests/browser_performance.gd` checks dense feedback and Web audio. Smaller windows, browser hardware acceleration and native desktop play remain options on constrained machines. [Godot 4.5 Web documentation](https://docs.godotengine.org/en/4.5/tutorials/export/exporting_for_web.html).
 
 ## Project and credits
 

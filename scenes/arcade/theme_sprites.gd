@@ -9,6 +9,7 @@ const ANIMALS := [
 ]
 const ITEMS := [Rect2(1396,138,128,120),Rect2(1406,427,111,122),Rect2(1390,736,141,121)]
 static var _items: Array[AtlasTexture] = []
+static var _item_materials: Dictionary = {}
 
 static func item(kind: int) -> AtlasTexture:
 	if _items.is_empty():
@@ -28,4 +29,8 @@ static func pixel_material(region: Rect2, height := 28.0, atlas: Texture2D = ATL
 	return result
 
 static func item_material(kind: int) -> ShaderMaterial:
-	return pixel_material(ITEMS[kind-1],14.0)
+	# Item uniforms depend only on the theme. Share them across ground items,
+	# effects and trays so the renderer can reuse state rather than hundreds of RIDs.
+	if not _item_materials.has(kind):
+		_item_materials[kind] = pixel_material(ITEMS[kind-1],14.0)
+	return _item_materials[kind]

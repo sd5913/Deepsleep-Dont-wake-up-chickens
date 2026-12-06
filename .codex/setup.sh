@@ -12,7 +12,7 @@ if [[ ! -x "$tools_dir/godot" ]]; then
   mv "$tools_dir/Godot_v$version-stable_linux.x86_64" "$tools_dir/godot"
   chmod +x "$tools_dir/godot"
 fi
-if [[ ! -f "$data_dir/godot/export_templates/$version.stable/web_release.zip" ]]; then
+if [[ ! -f "$data_dir/godot/export_templates/$version.stable/web_nothreads_release.zip" ]]; then
   curl -fL --retry 3 "$base"_export_templates.tpz -o "$tools_dir/templates.tpz"
   unzip -oq "$tools_dir/templates.tpz" -d "$tools_dir"
   cp -a "$tools_dir/templates/." "$data_dir/godot/export_templates/$version.stable/"

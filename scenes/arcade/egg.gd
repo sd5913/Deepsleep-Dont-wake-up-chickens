@@ -6,8 +6,14 @@ var has_snake := false
 var growth_age := 0.0
 var claimed := false
 var phase := 0.0
-var highlighted := false
+var highlighted := false:
+	set(value):
+		if highlighted == value: return
+		highlighted = value
+		queue_redraw()
 var theme_index := 0
+var _visual_left := 0.0
+var _growth_complete := false
 
 static func paint_resource(canvas: CanvasItem, center: Vector2, factor: float, gold: bool, kind: int, lit := false) -> void:
 	if kind == 0:
@@ -42,6 +48,17 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	growth_age += delta
 	phase += delta
+	# Mature non-gold cabbages are static; highlight changes invalidate separately.
+	if theme_index == 3 and not golden and growth_age >= 0.65:
+		if not _growth_complete:
+			_growth_complete = true
+			queue_redraw() # Commit the full-grown shape before stopping animation.
+		return
+	_visual_left -= delta
+	if _visual_left > 0.0: return
+	_visual_left = 1.0/30.0
+	# This only skips decorative redraws, never collection or spawn simulation.
+	if not get_viewport_rect().grow(24).has_point(get_global_transform_with_canvas()*Vector2.ZERO): return
 	queue_redraw()
 
 func _draw() -> void:

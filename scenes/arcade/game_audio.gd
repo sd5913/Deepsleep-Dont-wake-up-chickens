@@ -109,7 +109,10 @@ func _process(delta: float) -> void:
  if not get_tree().paused: duck_left = maxf(0.0,duck_left-delta)
  var target := -18.0 if get_tree().paused or duck_left > 0 else -8.0
  music.volume_db = move_toward(music.volume_db,target,delta*35)
- music.stream_paused = not music_enabled
+ # Repeating the Web sample unpause setter rebuilds the long music buffer.
+ # Only cross the pause boundary when the requested state actually changes.
+ if music.stream_paused != (not music_enabled):
+  music.stream_paused = not music_enabled
 
 func stop_world() -> void:
  reward_left = 0.0

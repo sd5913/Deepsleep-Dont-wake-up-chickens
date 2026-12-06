@@ -1,0 +1,61 @@
+name: Publish game to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/sd5913-godot-4.5.1
+            ~/.local/share/godot/export_templates/4.5.1.stable
+          key: godot-web-4.5.1-${{ runner.os }}
+      - name: Install Godot and matching templates
+        run: bash .codex/setup.sh
+      - name: Check collection and camera behavior
+        run: |
+          GODOT="$HOME/.cache/sd5913-godot-4.5.1/godot"
+          for test in auto_absorb camera_follow screen_coordinates browser_performance menu_navigation; do
+            "$GODOT" --headless --audio-driver Dummy --path . --fixed-fps 60 --script "tests/$test.gd"
+          done
+      - name: Export release Web game
+        run: |
+          mkdir -p build/web
+          touch build/.gdignore
+          "$HOME/.cache/sd5913-godot-4.5.1/godot" --headless --path . --export-release Web build/web/index.html
+          touch build/web/.nojekyll
+          printf '%s\n' "$GITHUB_SHA" > build/web/version.txt
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/web
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
